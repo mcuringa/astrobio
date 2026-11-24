@@ -1,0 +1,14 @@
+[wifi]
+ssid = "mixi"
+password = ""
+
+
+[lifx]
+# you can create a new lifx API key at https://cloud.lifx.com/access_tokens
+key = ""
+
+
+# run `invoke lights` to see all of the lights connected to your API key (but you need an access token)
+light_id = ""
+
+    
