@@ -1,4 +1,4 @@
-import mixiAstrobio from '../assets/mixi-astrobio.png'
+import mixiAstrobio from '../assets/mixi-astrobio.svg'
 import './LockScreen.css'
 
 export default function LockScreen() {

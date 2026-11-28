@@ -93,6 +93,19 @@ This builds both projects, starts the Node server, and opens Chromium at
 terminal to stop the server. In a new terminal, run `source .venv/bin/activate`
 before using Invoke again.
 
+### Development
+
+With the virtual environment active, run:
+
+```bash
+invoke run-dev
+```
+
+Open <http://127.0.0.1:5173>. The server restarts automatically when its source
+changes, and Vite updates the client in the browser as you edit. API and
+WebSocket requests are proxied to the server on port 3000. Ports 3000 and 5173
+must be available. Press Ctrl+C to stop both development processes.
+
 ### Optional: CircuitPython hardware
 
 For the microcontroller, install CircuitPython on the board and connect it so
