@@ -7,8 +7,8 @@ import neopixel
 
 
 LED_COUNT = 13
-LED_BRIGHTNESS = .5
-LED_PIN_NAME = "A0"
+LED_BRIGHTNESS = .8
+LED_PIN_NAME = "A2"
 
 
 def find_pin(name):
@@ -108,22 +108,18 @@ def pulse(color=(255, 255, 255), steps=30, wait=0.02):
         fill(tuple(int(channel * scale) for channel in color))
         time.sleep(wait)
 
+def led_test():
+    print("Running LED controller")
+    print("LED pin:", LED_PIN_NAME)
+    print("LED count:", LED_COUNT)
+    print("LED brightness:", LED_BRIGHTNESS)
 
-print("Running LED controller")
-print("LED pin:", LED_PIN_NAME)
-print("LED count:", LED_COUNT)
-print("LED brightness:", LED_BRIGHTNESS)
-
-try:
     print("starting...")
-    while True:
-        wipe((255, 0, 0))
-        wipe((0, 255, 0))
-        wipe((0, 0, 255))
-        chase((255, 255, 255))
-        rainbow()
-        pulse((255, 120, 20))
-        clear()
-        time.sleep(0.5)
-except KeyboardInterrupt:
     clear()
+    print("filling with blue")
+    fill((255, 255, 255))
+    while True:
+        time.sleep(1)
+    print("done, should be blue")
+
+

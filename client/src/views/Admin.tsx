@@ -1,13 +1,18 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import './Admin.css'
 import { useServerEvents } from '../services/eventContext'
 
 export default function Admin() {
   const { events, currentPlanet } = useServerEvents()
-  const [view, setView] = useState<'speech' | 'events' | 'planet'>('speech')
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState('')
+  const [clock, setClock] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => setClock(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,14 +38,21 @@ export default function Admin() {
 
   return (
     <main className="admin">
-      <h1>GM Admin</h1>
-      <nav className="admin-views" aria-label="Admin views">
-        <button type="button" aria-pressed={view === 'speech'} onClick={() => setView('speech')}>Speak Text</button>
-        <button type="button" aria-pressed={view === 'events'} onClick={() => setView('events')}>Event Log</button>
-        <button type="button" aria-pressed={view === 'planet'} onClick={() => setView('planet')}>Current Planet</button>
-      </nav>
-      {view === 'events' && (
-        <section aria-labelledby="event-log-heading">
+      <header className="admin-header">
+        <div className="admin-brand"><span className="admin-insignia" aria-hidden="true">A</span><div>
+          <p className="admin-eyebrow">Astrobio / Ground Operations</p>
+          <h1>Mission Control</h1>
+        </div></div>
+        <div className="admin-clock"><span>UTC / Mission clock</span><time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)}</time></div>
+      </header>
+      <div className="admin-status-bar">
+        <span><i className={currentPlanet ? 'admin-indicator active' : 'admin-indicator'} aria-hidden="true" />{currentPlanet ? 'Planet acquired' : 'Awaiting planet'}</span>
+        <span>Console / GM Admin</span>
+        <span>Event buffer / {String(events.length).padStart(3, '0')} of 200</span>
+      </div>
+      <div className="admin-panels">
+        <section className="admin-telemetry" aria-labelledby="event-log-heading">
+          <p className="admin-eyebrow">01 / Incoming telemetry</p>
           <h2 id="event-log-heading">Event Log</h2>
           <p>Latest 200 events received in this browser session, newest first.</p>
           {events.length === 0 ? <p>Waiting for events…</p> : (
@@ -54,9 +66,8 @@ export default function Admin() {
             </ol>
           )}
         </section>
-      )}
-      {view === 'planet' && (
         <section aria-labelledby="current-planet-heading">
+          <p className="admin-eyebrow">02 / Target acquisition</p>
           <h2 id="current-planet-heading">Current Planet</h2>
           {currentPlanet ? (
             <dl className="admin-planet">
@@ -65,8 +76,9 @@ export default function Admin() {
             </dl>
           ) : <p>Waiting for a new_planet event…</p>}
         </section>
-      )}
-      <div hidden={view !== 'speech'}>
+      <section aria-labelledby="speak-heading">
+      <p className="admin-eyebrow">03 / Voice uplink</p>
+      <h2 id="speak-heading">Speak Text</h2>
       <form onSubmit={handleSubmit}>
         <label htmlFor="speak-text">Speak Text</label>
         <textarea
@@ -89,7 +101,9 @@ export default function Admin() {
         </button>
         <p role="status">{status}</p>
       </form>
+      </section>
       </div>
+      <footer className="admin-footer"><span>Astrobio / Operations console</span><span>Session telemetry · newest events first</span></footer>
     </main>
   )
 }

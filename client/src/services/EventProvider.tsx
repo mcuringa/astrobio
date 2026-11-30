@@ -25,6 +25,11 @@ export function EventProvider({ children }: { children: ReactNode }) {
   }, (payload) => {
     const entry = { id: ++sequence.current, time: new Date().toISOString(), payload }
     setEvents((previous) => [entry, ...previous].slice(0, 200))
+  }, () => {
+    setCurrentPlanet(null)
+    if (pathname.current === '/nav' || pathname.current === '/planet-data') {
+      navigate('/lockscreen')
+    }
   }), [navigate])
 
   return (

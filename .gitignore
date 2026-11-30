@@ -150,5 +150,6 @@ vite.config.ts.timestamp-*
 
 
 svr/voices
-config.tomltemp
+temp
 tmp
+config.toml
