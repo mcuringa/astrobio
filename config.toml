@@ -1,0 +1,19 @@
+[wifi]
+ssid = "mixi"
+password = "brooklyn"
+
+
+[lifx]
+# you can create a new lifx API key at https://cloud.lifx.com/access_tokens
+key = "c203f06e277c5337d394a98169a204e5e109f78b341e646ab34ab6a29d4e870c"
+
+
+# run `invoke lights` to see all of the lights connected to your API key (but you need an access token)
+light_id = "d073d5896ed2"
+
+
+# sensor config
+# temperature_offset = -5
+# sea_level_pressure = 1013.25
+    
+    
