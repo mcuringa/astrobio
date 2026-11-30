@@ -12,6 +12,7 @@ function isNewPlanetEvent(value: unknown): value is NewPlanetEvent {
 export function listenForPlanetEvents(
   onPlanet: (event: NewPlanetEvent) => void,
   onEvent?: (event: unknown) => void,
+  onPlanetRemoved?: () => void,
 ) {
   let stopped = false
   let socket: WebSocket
@@ -32,6 +33,12 @@ export function listenForPlanetEvents(
       onEvent?.(message)
       if (typeof message !== 'object' || message === null) return
       const envelope = message as Record<string, unknown>
+      const removal = envelope.type === 'planet_removed' ? envelope : envelope.planet_removed
+      if (typeof removal === 'object' && removal !== null &&
+          (removal as Record<string, unknown>).id === null) {
+        onPlanetRemoved?.()
+        return
+      }
       const event = envelope.type === 'new_planet' ? envelope : envelope.new_planet
       if (isNewPlanetEvent(event)) onPlanet(event)
     }

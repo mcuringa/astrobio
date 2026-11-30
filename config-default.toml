@@ -11,4 +11,5 @@ key = ""
 # run `invoke lights` to see all of the lights connected to your API key (but you need an access token)
 light_id = ""
 
-    
+[addresses]
+API_SERVER = "http://192.168.1.25:3000"
