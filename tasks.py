@@ -1,11 +1,16 @@
 from invoke import task
 from pathlib import Path
+from shlex import quote
 import subprocess
 import sys
 import shutil
 import tomllib
 import os
 import time
+<<<<<<< HEAD
+=======
+import signal
+>>>>>>> 24f3d6334ae6518caae300c6800807d47066cdc9
 from urllib.error import URLError
 from urllib.request import urlopen
 from invoke.exceptions import Exit
@@ -22,8 +27,14 @@ def install_node(c):
     """Install and update npm dependencies for the client and server."""
     root = Path(__file__).resolve().parent
     for project in ("client", "svr"):
+<<<<<<< HEAD
         for command in ("install", "update"):
             subprocess.run(["npm", command], cwd=root / project, check=True)
+=======
+        with c.cd(str(root / project)):
+            c.run("npm install")
+            c.run("npm update")
+>>>>>>> 24f3d6334ae6518caae300c6800807d47066cdc9
 
 
 @task
@@ -31,25 +42,80 @@ def get_voices(c):
     """Download the en_GB-alba-medium Piper voice into svr/voices."""
     output = Path(__file__).resolve().parent / "svr" / "voices"
     output.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
     subprocess.run(
         [
             sys.executable, "-m", "piper.download_voices",
             "--download-dir", str(output), "en_GB-alba-medium",
         ],
         check=True,
+=======
+    c.run(
+        f"{quote(sys.executable)} -m piper.download_voices "
+        f"--download-dir {quote(str(output))} en_GB-alba-medium"
+>>>>>>> 24f3d6334ae6518caae300c6800807d47066cdc9
     )
 
 
 @task
+<<<<<<< HEAD
+=======
+def run_dev(c):
+    """Watch server and client code and serve the app at http://127.0.0.1:5173."""
+    root = Path(__file__).resolve().parent
+    processes = []
+    try:
+        for project, args in (
+            ("svr", []),
+            ("client", ["--", "--host", "127.0.0.1", "--port", "5173", "--strictPort"]),
+        ):
+            process = subprocess.Popen(
+                ["npm", "run", "dev", *args],
+                cwd=root / project,
+                start_new_session=True,
+            )
+            processes.append((project, process))
+        print("Development app: http://127.0.0.1:5173. Press Ctrl+C to stop.", flush=True)
+        while True:
+            for project, process in processes:
+                if process.poll() is not None:
+                    raise Exit(
+                        f"{project} development process exited with code {process.returncode}.",
+                        code=1,
+                    )
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        # npm and the watchers spawn children; stop their entire process groups.
+        for _, process in processes:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        for _, process in processes:
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+            finally:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+
+
+@task
+>>>>>>> 24f3d6334ae6518caae300c6800807d47066cdc9
 def run_all(c):
     """Build the app, start the server, and open it in Chromium."""
     root = Path(__file__).resolve().parent
     chromium = shutil.which("chromium") or shutil.which("chromium-browser")
-    if chromium is None:
-        raise Exit("Chromium was not found on PATH.", code=1)
 
     for project in ("client", "svr"):
-        subprocess.run(["npm", "run", "build"], cwd=root / project, check=True)
+        with c.cd(str(root / project)):
+            c.run("npm run build")
 
     url = "http://127.0.0.1:3000"
     server = subprocess.Popen(["node", "dist/index.js"], cwd=root / "svr")
@@ -106,7 +172,6 @@ def test_voices(c):
         cmd = f"""python -m piper -m svr/voices/{voice} --"Hi, I'm {name}. Oxygen levels critical." """
         print(cmd)
         c.run(cmd)
-        subprocess.run(cmd)
 
 def find_circuitpy() -> Path:
     """Find the mount point for the CIRCUITPY volume."""
@@ -152,14 +217,13 @@ def circ_libs(c):
             if line and not line.startswith("#"):
                 libs.append(line)
 
-    circup = shutil.which("circup")
     circuitpy_path = find_circuitpy()
 
     print(f"Installing CircuitPython libraries to {circuitpy_path}...")
     print(f"Libraries to install: {'\n\t'.join(libs)}")
-    subprocess.run(
-        [circup, "--path", str(circuitpy_path), "install", *libs],
-        check=True,
+    c.run(
+        f"circup --path {quote(str(circuitpy_path))} install "
+        + " ".join(quote(lib) for lib in libs)
     )
 
 

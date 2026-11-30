@@ -4,6 +4,7 @@
   display: grid;
   place-items: center;
   background-color: #002255ff;
+  perspective: 800px;
 }
 
 .lock-screen img {
@@ -11,4 +12,22 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  /* Five X turns and six Y turns keep the loop seamless at a 1.2 speed ratio. */
+  animation: mixi-spin 100s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes mixi-spin {
+  from {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(1800deg) rotateY(2160deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-screen img {
+    animation: none;
+  }
 }
