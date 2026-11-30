@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import './Admin.css'
+import MissionClock from './MissionClock'
 import { useServerEvents } from '../services/eventContext'
 
 export default function Admin() {
@@ -43,7 +44,7 @@ export default function Admin() {
           <p className="admin-eyebrow">Astrobio / Ground Operations</p>
           <h1>Mission Control</h1>
         </div></div>
-        <div className="admin-clock"><span>UTC / Mission clock</span><time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)}</time></div>
+        <div className="admin-clock"><span>UTC / Server console</span><time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)}</time></div>
       </header>
       <div className="admin-status-bar">
         <span><i className={currentPlanet ? 'admin-indicator active' : 'admin-indicator'} aria-hidden="true" />{currentPlanet ? 'Planet acquired' : 'Awaiting planet'}</span>
@@ -51,6 +52,7 @@ export default function Admin() {
         <span>Event buffer / {String(events.length).padStart(3, '0')} of 200</span>
       </div>
       <div className="admin-panels">
+        <MissionClock />
         <section className="admin-telemetry" aria-labelledby="event-log-heading">
           <p className="admin-eyebrow">01 / Incoming telemetry</p>
           <h2 id="event-log-heading">Event Log</h2>

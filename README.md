@@ -139,3 +139,31 @@ tio /dev/ttyACM0
 Replace `/dev/ttyACM0` with your board's serial device if needed; use
 `ls /dev/ttyACM* /dev/ttyUSB*` to look for connected devices. The board should
 also appear as a mounted drive named `CIRCUITPY`.
+
+### Mission clock
+
+Manage the game clock at `/admin`. It defaults to 60 minutes. Start / Reset
+starts a fresh 60-minute mission; Pause freezes the countdown, and Resume
+continues it. Set time remaining accepts `mm:ss` (minutes may exceed 99),
+keeps the current running/paused state, and does not change the reset duration.
+The clock stops displaying time at zero.
+
+The server persists its state in `svr/data/clock.json` (override with
+`CLOCK_STATE_FILE`). Running clocks continue counting during server downtime;
+paused clocks remain paused. API responses include `start_time` (Unix
+milliseconds), `duration_seconds`, `paused_at`, `time_remaining` (seconds),
+`running`, and `server_time` (Unix milliseconds).
+
+- `GET /api/clock`: read the clock.
+- `POST /api/clock/start` with `{}`: start/reset; with `{"reset":false}`: resume.
+- `POST /api/clock/pause`: pause.
+- `PUT /api/clock` with `{"time_remaining":150}` or
+  `{"start_time":1796068800000}`: set remaining seconds or the start timestamp.
+  Setting a start timestamp starts the clock; provide exactly one field.
+
+WebSocket clients receive a `time-remaining` event with these fields on
+connection, after clock changes, and every 60 seconds, including while paused.
+Clients can interpolate between events using `time_remaining` and `server_time`,
+or calculate from `start_time`, `duration_seconds`, and `paused_at`.
+
+Run clock tests with `cd svr && npm test`.

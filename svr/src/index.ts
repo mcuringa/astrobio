@@ -5,7 +5,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { createServer } from "node:http";
 
 import { spawn } from "node:child_process";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { MissionClock } from "./clock.js";
 
 
 
@@ -18,6 +19,42 @@ const server = createServer(app);
 const wss = new WebSocketServer({ server });
 const clientDist = path.resolve("../client/dist");
 
+
+const clock = new MissionClock(process.env.CLOCK_STATE_FILE ?? fileURLToPath(new URL('../data/clock.json', import.meta.url)));
+function broadcastClock() {
+  const state = clock.snapshot();
+  const message = JSON.stringify({ type: 'time-remaining', ...state });
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) client.send(message);
+  }
+  return state;
+}
+setInterval(broadcastClock, 60_000).unref();
+
+app.get('/api/clock', (_req, res) => res.json(clock.snapshot()));
+app.post('/api/clock/start', (req, res) => {
+  if (req.body?.reset !== undefined && typeof req.body.reset !== 'boolean') {
+    res.status(400).json({ error: 'reset must be a boolean' });
+    return;
+  }
+  clock.start(req.body?.reset ?? true);
+  res.json(broadcastClock());
+});
+app.post('/api/clock/pause', (_req, res) => {
+  clock.pause();
+  res.json(broadcastClock());
+});
+app.put('/api/clock', (req, res) => {
+  const { start_time, time_remaining } = req.body ?? {};
+  if ((start_time === undefined) === (time_remaining === undefined) ||
+      (start_time !== undefined && (!Number.isFinite(start_time) || Math.abs(start_time) > 8.64e15)) ||
+      (time_remaining !== undefined && (!Number.isFinite(time_remaining) || time_remaining < 0 || time_remaining > 8.64e12))) {
+    res.status(400).json({ error: 'Provide exactly one finite start_time (Unix milliseconds) or nonnegative time_remaining (seconds)' });
+    return;
+  }
+  clock.set({ start_time, time_remaining });
+  res.json(broadcastClock());
+});
 
 // REST health check
 app.get("/api/health", (_req, res) => {
@@ -62,6 +99,7 @@ app.post("/api/events", (req, res) => {
 
 wss.on("connection", (socket) => {
   console.log("Client connected");
+  socket.send(JSON.stringify({ type: "time-remaining", ...clock.snapshot() }));
 
   socket.send(JSON.stringify({
     type: "connected",

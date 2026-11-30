@@ -153,3 +153,6 @@ svr/voices
 temp
 tmp
 config.toml
+
+# Persistent mission clock
+svr/data/

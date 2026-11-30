@@ -139,3 +139,8 @@
   .admin-panels > .admin-telemetry { grid-row: auto; }
   .admin-panels > section { padding: 18px; }
 }
+
+.mission-countdown { display: block; color: #6fe1cf; font-size: 42px; font-variant-numeric: tabular-nums; }
+.mission-clock-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.admin input { padding: 12px; font: inherit; color: #e6f1f5; background: #080f17; border: 1px solid var(--console-border); min-width: 0; }
+.admin input:focus-visible { outline: 2px solid #e7bc70; outline-offset: 3px; }
