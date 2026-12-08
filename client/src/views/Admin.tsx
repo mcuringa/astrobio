@@ -4,7 +4,7 @@ import MissionClock from './MissionClock'
 import { useServerEvents } from '../services/eventContext'
 
 export default function Admin() {
-  const { events, currentPlanet } = useServerEvents()
+  const { events, currentPlanet, shipStatus } = useServerEvents()
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState('')
@@ -53,6 +53,16 @@ export default function Admin() {
       </div>
       <div className="admin-panels">
         <MissionClock />
+        <section aria-labelledby="ship-status-heading">
+          <p className="admin-eyebrow">05 / Navigation telemetry</p>
+          <h2 id="ship-status-heading">Current Ship Status</h2>
+          <dl className="admin-planet" aria-live="polite" aria-atomic="true">
+            <dt>Pitch</dt><dd>{shipStatus.pitch}°</dd>
+            <dt>Yaw</dt><dd>{shipStatus.yaw}°</dd>
+            <dt>Roll</dt><dd>{shipStatus.roll}°</dd>
+            <dt>Velocity</dt><dd>{shipStatus.velocity}</dd>
+          </dl>
+        </section>
         <section className="admin-telemetry" aria-labelledby="event-log-heading">
           <p className="admin-eyebrow">01 / Incoming telemetry</p>
           <h2 id="event-log-heading">Event Log</h2>

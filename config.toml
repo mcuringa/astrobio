@@ -17,3 +17,5 @@ light_id = "d073d5896ed2"
 # sea_level_pressure = 1013.25
     
     
+[addresses]
+API_SERVER = "http://192.168.1.25:3000"

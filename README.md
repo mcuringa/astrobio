@@ -170,3 +170,17 @@ Clients can interpolate between events using `time_remaining` and `server_time`,
 or calculate from `start_time`, `duration_seconds`, and `paused_at`.
 
 Run clock tests with `cd svr && npm test`.
+
+### Ship status
+
+The admin console displays live pitch, yaw, roll, and velocity, initially zero.
+`GET /api/nav` returns the current status. `POST /api/nav` accepts
+`{"pitch":1,"yaw":-1}` with optional numeric `roll` and `velocity` fields
+(omitted fields keep their current values). Each accepted update broadcasts a
+WebSocket event: `{"type":"nav","pitch":1,"yaw":-1,"roll":0,"velocity":0}`.
+New connections receive the latest status; restarting the server resets it to zero.
+
+`micro/nav.py` uses active-low, debounced buttons: A3/A2 increase/decrease pitch,
+and A1/A0 increase/decrease yaw, one degree per press. It posts the initial zero
+attitude and subsequent changes to `config.addresses.API_SERVER`, retrying failed
+updates every two seconds. Roll and velocity remain zero until set through the API.

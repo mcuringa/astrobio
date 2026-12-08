@@ -1,58 +1,32 @@
-import board
-import neopixel
-import time
-import digitalio
-import util
+"""Ramp A0 from 0 to 3 V, then hold (requires a DAC-capable A0).
 
+Connect the voltmeter's positive lead to A0 and negative lead to GND.
+Printed voltages are requested outputs, not measured feedback.
+"""
 
 import time
-import math
-import board
+
 import analogio
-import pwmio
-from adafruit_motor import servo
+import board
 
+REFERENCE_VOLTS = 3.3
+TARGET_VOLTS = 3.0
+STEP_VOLTS = 0.05
+STEP_SECONDS = 0.5
 
-# tesing the servo motor
-needle_pwm = pwmio.PWMOut(board.A2, frequency=50, duty_cycle=0)
-needle = servo.Servo(needle_pwm, actuation_range=180)
-pot = analogio.AnalogIn(board.A1)
+output = analogio.AnalogOut(board.A0)
 
-while True:
+try:
+    steps = int(round(TARGET_VOLTS / STEP_VOLTS))
+    for step in range(steps + 1):
+        volts = min(step * STEP_VOLTS, TARGET_VOLTS)
+        output.value = int(volts / REFERENCE_VOLTS * 65535)
+        print("A0 output: {:.2f} V (requested)".format(volts))
+        time.sleep(STEP_SECONDS)
 
-    needle.angle = 0
-    time.sleep(0.1)
-    needle.angle = 45
-    time.sleep(0.1)
-    needle.angle = 90
-    time.sleep(0.1)
-    needle.angle = 135
-    time.sleep(0.1)
-    needle.angle = 180
-    # print the pots
-    print("pot value:", pot.value)
-
-
-
-# requests = util.get_requests()
-# print("wifi test")
-# response = requests.get("https://api.github.com")
-# print("response status code:", response.status_code)
-# print("response text:", response.text)
-
-# print("running basic qtpy test")
-
-# pixels = neopixel.NeoPixel(board.NEOPIXEL, 1)
-# # flash the pixel red, green, blue, then off
-# x = 0
-# while True:
-#     pixels.fill((255, 0, 0))
-#     time.sleep(0.25)
-#     pixels.fill((0, 255, 0))
-#     time.sleep(0.25)
-#     pixels.fill((0, 0, 255))
-#     time.sleep(0.25)
-#     pixels.fill((0, 0, 0))
-#     time.sleep(0.25)
-#     print("loop count:", x)
-#     x += 1
+    print("Holding A0 at {:.2f} V. Ctrl+C to stop.".format(TARGET_VOLTS))
+    while True:
+        time.sleep(1)
+finally:
+    output.value = 0
+    output.deinit()

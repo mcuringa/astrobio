@@ -10,6 +10,8 @@ import time
 from urllib.error import URLError
 from urllib.request import urlopen
 from invoke.exceptions import Exit
+from scripts.generate_planets import generate_planets
+
 
 VOICES = """
 en_GB-alba-medium.onnx
@@ -128,6 +130,14 @@ def run_all(c):
             except subprocess.TimeoutExpired:
                 server.kill()
                 server.wait()
+
+
+@task
+def planets(c):
+    generate_planets(
+        "data/planets.csv",
+        "svr/data/planets.json"
+    )
 
 
 def get_config() -> dict:

@@ -7,3 +7,6 @@ class wifi:
 class lifx:
     key = 'c203f06e277c5337d394a98169a204e5e109f78b341e646ab34ab6a29d4e870c'
     light_id = 'd073d5896ed2'
+
+class addresses:
+    API_SERVER = 'http://192.168.1.25:3000'

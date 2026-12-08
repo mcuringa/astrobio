@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { MissionClock } from "./clock.js";
+import { planetsRouter } from "./planets.js";
 
 
 
@@ -14,6 +15,7 @@ import { MissionClock } from "./clock.js";
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use('/api/planets', planetsRouter(fileURLToPath(new URL('../data/planets.json', import.meta.url))));
 
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
@@ -54,6 +56,23 @@ app.put('/api/clock', (req, res) => {
   }
   clock.set({ start_time, time_remaining });
   res.json(broadcastClock());
+});
+
+// Retain ship status for browsers that connect or reconnect later.
+let nav = { pitch: 0, yaw: 0, roll: 0, velocity: 0 };
+app.get('/api/nav', (_req, res) => res.json(nav));
+app.post('/api/nav', (req, res) => {
+  const { pitch, yaw, roll = nav.roll, velocity = nav.velocity } = req.body ?? {};
+  if (![pitch, yaw, roll, velocity].every(value => typeof value === 'number' && Number.isFinite(value))) {
+    res.status(400).json({ error: 'pitch and yaw are required finite numbers; optional roll and velocity must be finite numbers' });
+    return;
+  }
+  nav = { pitch, yaw, roll, velocity };
+  const message = JSON.stringify({ type: 'nav', ...nav });
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) client.send(message);
+  }
+  res.json(nav);
 });
 
 // REST health check
@@ -99,6 +118,7 @@ app.post("/api/events", (req, res) => {
 
 wss.on("connection", (socket) => {
   console.log("Client connected");
+  socket.send(JSON.stringify({ type: "nav", ...nav }));
   socket.send(JSON.stringify({ type: "time-remaining", ...clock.snapshot() }));
 
   socket.send(JSON.stringify({

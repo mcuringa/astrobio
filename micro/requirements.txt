@@ -7,3 +7,4 @@ adafruit_apds9999
 neopixel
 adafruit_motor
 adafruit_character_lcd
+adafruit_debouncer
