@@ -244,6 +244,7 @@ def config_micro(c):
 
     output = [
         "# Generated from config.toml -- do not edit.",
+        'print("[micro] running config.py")',
         "",
         *emit(config),
         "",

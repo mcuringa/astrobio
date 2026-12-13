@@ -1,12 +1,12 @@
 export interface NewPlanetEvent {
-  id: string
+  tag_id: string
   show: string
 }
 
 function isNewPlanetEvent(value: unknown): value is NewPlanetEvent {
   if (typeof value !== 'object' || value === null) return false
   const event = value as Record<string, unknown>
-  return typeof event.id === 'string' && event.id.trim() !== '' && typeof event.show === 'string'
+  return typeof event.tag_id === 'string' && event.tag_id.trim() !== '' && typeof event.show === 'string'
 }
 
 export function listenForPlanetEvents(
@@ -35,7 +35,7 @@ export function listenForPlanetEvents(
       const envelope = message as Record<string, unknown>
       const removal = envelope.type === 'planet_removed' ? envelope : envelope.planet_removed
       if (typeof removal === 'object' && removal !== null &&
-          (removal as Record<string, unknown>).id === null) {
+          (removal as Record<string, unknown>).tag_id === null) {
         onPlanetRemoved?.()
         return
       }

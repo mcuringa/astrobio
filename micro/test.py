@@ -1,18 +1,34 @@
+import pwmio
 import time
+import analogio
 import board
-from adafruit_apds9999 import APDS9999
+from adafruit_pn532.i2c import PN532_I2C
+
+print("[micro] running test.py")
 
 
-print("APDS9999 color, proximity, and light sensor test")
-sensor = APDS9999(board.STEMMA_I2C())
-sensor.light_sensor_enabled = True
-sensor.proximity_sensor_enabled = True
-sensor.rgb_mode = True
+def test_voltmeter():
+    print("Testing voltmeter...")
 
-while True:
-    time.sleep(0.5)
-    red, green, blue, _ = sensor.rgb_ir
-    print(
-        f"RGB: ({red}, {green}, {blue})  "
-        f"Proximity: {sensor.proximity}  Lux: {sensor.calculate_lux(green):.2f}"
-    )
+    meter = pwmio.PWMOut(board.A1, frequency=1000)
+
+    while True:
+        for voltage in (0, 0.5, 1, 1.5, 2, 2.5, 3):
+            meter.duty_cycle = int(voltage / 3.3 * 65535)
+            print(voltage)
+            time.sleep(2)
+
+
+def test_nfc():
+    print("Testing NFC tag reader...")
+    reader = PN532_I2C(board.I2C(), debug=False)
+    reader.SAM_configuration()
+
+    while True:
+        uid = reader.read_passive_target(timeout=1)
+        if uid is not None:
+            print(f"NFC tag: {uid.hex().upper()}")
+        time.sleep(0.1)
+
+
+test_nfc()

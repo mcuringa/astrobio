@@ -1,3 +1,5 @@
+print("[micro] running leds.py")
+
 import time
 
 import board

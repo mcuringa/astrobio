@@ -1,0 +1,23 @@
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--header-border, var(--border));
+  text-align: left;
+}
+
+.screen-header-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.screen-header-logo { display: block; width: 64px; height: 64px; flex-shrink: 0; object-fit: contain; }
+.screen-header .screen-header-subtitle { margin: 0 0 4px; font: 500 13px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 2px; }
+.screen-header .screen-header-title { margin: 0; color: var(--text-h); font: 600 clamp(26px, 3vw, 38px)/1.15 var(--heading); letter-spacing: .5px; text-transform: uppercase; }
+.screen-header-actions { display: flex; align-items: center; gap: 16px; }
+.screen-header-actions a { color: var(--accent); }
+
+@media (max-width: 480px) {
+  .screen-header-logo { width: 48px; height: 48px; }
+  .screen-header-brand { gap: 12px; }
+}

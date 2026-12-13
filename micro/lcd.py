@@ -1,3 +1,5 @@
+print("[micro] running lcd.py")
+
 import board
 import digitalio
 import adafruit_character_lcd.character_lcd as characterlcd

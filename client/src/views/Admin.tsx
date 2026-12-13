@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import './Admin.css'
 import MissionClock from './MissionClock'
 import { useServerEvents } from '../services/eventContext'
+import ScreenHeader from '../components/ScreenHeader'
 
 export default function Admin() {
   const { events, currentPlanet, shipStatus } = useServerEvents()
@@ -39,13 +40,9 @@ export default function Admin() {
 
   return (
     <main className="admin">
-      <header className="admin-header">
-        <div className="admin-brand"><span className="admin-insignia" aria-hidden="true">A</span><div>
-          <p className="admin-eyebrow">Astrobio / Ground Operations</p>
-          <h1>Mission Control</h1>
-        </div></div>
+      <ScreenHeader title="Mission Control" subtitle="Ground operations">
         <div className="admin-clock"><span>UTC / Server console</span><time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)}</time></div>
-      </header>
+      </ScreenHeader>
       <div className="admin-status-bar">
         <span><i className={currentPlanet ? 'admin-indicator active' : 'admin-indicator'} aria-hidden="true" />{currentPlanet ? 'Planet acquired' : 'Awaiting planet'}</span>
         <span>Console / GM Admin</span>
@@ -83,7 +80,7 @@ export default function Admin() {
           <h2 id="current-planet-heading">Current Planet</h2>
           {currentPlanet ? (
             <dl className="admin-planet">
-              <dt>planet_id</dt><dd>{currentPlanet.planet_id}</dd>
+              <dt>tag_id</dt><dd>{currentPlanet.tag_id}</dd>
               <dt>Screen</dt><dd>{currentPlanet.show}</dd>
             </dl>
           ) : <p>Waiting for a new_planet event…</p>}

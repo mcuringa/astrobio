@@ -5,9 +5,12 @@ import neopixel
 import config
 import util
 from adafruit_pn532.i2c import PN532_I2C
+from adafruit_pn532.adafruit_pn532 import BusyError
 from adafruit_apds9999 import APDS9999
 from adafruit_debouncer import Debouncer
+from adafruit_bus_device.i2c_device import I2CDevice
 
+print("[micro] running planets.py")
 print("planet console starting...")
 
 pixels = neopixel.NeoPixel(board.NEOPIXEL, 1)
@@ -15,6 +18,15 @@ pixels[0] = (255, 0, 0)
 i2c = board.I2C()
 pn532 = PN532_I2C(i2c, debug=False)
 pn532.SAM_configuration()
+nfc_transport = I2CDevice(i2c, 0x24, probe=False)
+
+
+def abort_nfc_read():
+    # PN532 user manual §6.2.2: a host ACK aborts the outstanding command.
+    # Do this before reconfiguration so an old response cannot become its ACK.
+    with nfc_transport as device:
+        device.write(b"\x00\x00\xff\x00\xff\x00")
+    time.sleep(0.05)
 
 sensor = APDS9999(board.STEMMA_I2C())
 sensor.light_sensor_enabled = True
@@ -22,6 +34,7 @@ sensor.rgb_mode = True
 
 hall = digitalio.DigitalInOut(board.A0)
 hall.switch_to_input(pull=digitalio.Pull.UP)
+hall_state = Debouncer(hall, interval=0.05)
 
 motor = digitalio.DigitalInOut(board.A1)
 motor.switch_to_output(value=False)
@@ -38,7 +51,7 @@ def buzz(count):
             time.sleep(0.15)
 
 
-planet_id = None
+tag_id = None
 detected_nav = None
 LUX_THRESHOLD = 50
 PRESENCE_DEBOUNCE = 0.2
@@ -47,37 +60,100 @@ card_presence = Debouncer(lambda: covered, interval=PRESENCE_DEBOUNCE)
 last_attempt = None
 event_pending = False
 nfc_listening = False
+nfc_started_at = None
+NFC_RESPONSE_TIMEOUT = 3.0
+nfc_retry_at = 0
+nfc_needs_recovery = False
+last_debug_at = None
+last_debug_state = None
 events_url = config.addresses.API_SERVER.rstrip("/") + "/api/events"
 requests = util.get_requests()
 
 pixels[0] = (0, 255, 0)
 while True:
     _, green, _, _ = sensor.rgb_ir
-    covered = sensor.calculate_lux(green) < LUX_THRESHOLD
+    lux = sensor.calculate_lux(green)
+    covered = lux < LUX_THRESHOLD
     card_presence.update()
-    if card_presence.fell and planet_id is not None:
-        print(f"card removed: {planet_id}")
-        planet_id = None
+    hall_state.update()
+    hall_raw = hall.value
+    now = time.monotonic()
+    debug_state = (hall_raw, hall_state.value, covered, card_presence.value)
+    if last_debug_at is None or now - last_debug_at >= 5 or debug_state != last_debug_state:
+        print(
+            f"Hall A0: raw={hall_raw}, magnet={not hall_raw}, "
+            f"mode={'nav' if hall_state.value else 'data'}; "
+            f"lux={lux:.2f}, covered={covered}, present={card_presence.value}, "
+            f"tag_known={tag_id is not None}, nfc_listening={nfc_listening}, pending={event_pending}"
+        )
+        last_debug_at = now
+        last_debug_state = debug_state
+    if card_presence.fell and tag_id is not None:
+        print(f"card removed: {tag_id}")
+        tag_id = None
         detected_nav = None
         event_pending = True
 
     # Allow a full ACK timeout, then poll the SAME outstanding request.
     # Drain outstanding requests even while uncovered so the next ACK is clean.
     uid = None
-    if card_presence.value and covered and not nfc_listening:
-        nfc_listening = pn532.listen_for_passive_target(timeout=1)
-    if nfc_listening:
-        uid = pn532.get_passive_target(timeout=0.02)
-        if uid is not None:
+    if now >= nfc_retry_at:
+        try:
+            if nfc_listening and (
+                card_presence.fell or time.monotonic() - nfc_started_at >= NFC_RESPONSE_TIMEOUT
+            ):
+                reason = "card removed" if card_presence.fell else "response timed out"
+                print(f"NFC search {reason}; aborting and restarting reader")
+                nfc_needs_recovery = True
+            if nfc_needs_recovery:
+                abort_nfc_read()
+                nfc_listening = False
+                nfc_started_at = None
+                pn532 = PN532_I2C(i2c, debug=False)
+                pn532.SAM_configuration()
+                nfc_needs_recovery = False
+                print("NFC reader reinitialized")
+            if card_presence.value and covered and not nfc_listening:
+                nfc_listening = pn532.listen_for_passive_target(timeout=1)
+                if nfc_listening:
+                    nfc_started_at = time.monotonic()
+                else:
+                    nfc_needs_recovery = True
+                    nfc_retry_at = time.monotonic() + 1
+                    print("NFC listen command not acknowledged; retrying in 1 s")
+            if nfc_listening:
+                uid = pn532.get_passive_target(timeout=0.02)
+                if uid is not None:
+                    nfc_listening = False
+                    nfc_started_at = None
+        except OSError as error:
+            # Retry the outstanding response first, rather than send a new
+            # command while its response may still be waiting in the reader.
+            nfc_retry_at = time.monotonic() + 0.25
+            if not nfc_listening:
+                nfc_needs_recovery = True
+            print(f"NFC I2C error; retrying in 0.25 s: {error}")
+        except BusyError:
+            nfc_retry_at = time.monotonic() + 0.05
+            print("NFC reader busy; retrying in 0.05 s")
+        except RuntimeError as error:
             nfc_listening = False
+            nfc_needs_recovery = True
+            nfc_retry_at = time.monotonic() + 1
+            print(f"NFC protocol error; reinitializing in 1 s: {error}")
+    tag_changed = False
     if card_presence.value and covered and uid is not None:
         new_id = uid.hex().upper()
-        if new_id != planet_id:
-            planet_id = new_id
-            # The Hall sensor is active-low; sample once for each new NFC ID.
-            detected_nav = not hall.value
+        tag_changed = new_id != tag_id
+        tag_id = new_id
+    # A known card's Hall mode can change even without another NFC response.
+    if card_presence.value and covered and tag_id is not None:
+        # Active-low sensor: no magnet (high) selects navigation.
+        new_nav = hall_state.value
+        if tag_changed or new_nav != detected_nav:
+            detected_nav = new_nav
             event_pending = True
-            print(f"nfc read: {planet_id} {'nav' if detected_nav else 'data'}")
+            print(f"nfc read: {tag_id} {'nav' if detected_nav else 'data'}")
             buzz(2 if detected_nav else 1)
 
     now = time.monotonic()
@@ -85,18 +161,19 @@ while True:
         last_attempt is None or now - last_attempt >= 2
     ):
         last_attempt = now
-        if planet_id is None:
-            event = {"planet_removed": {"id": None}}
+        if tag_id is None:
+            event = {"planet_removed": {"tag_id": None}}
         else:
-            event = {"new_planet": {"id": planet_id, "show": "nav" if detected_nav else "data"}}
+            event = {"new_planet": {"tag_id": tag_id, "show": "nav" if detected_nav else "data"}}
         try:
+            print(f"Sending event: {event}")
             with requests.post(events_url, json=event, timeout=5) as response:
                 if response.status_code < 200 or response.status_code >= 300:
                     raise RuntimeError(f"Event request failed: {response.status_code}")
+            print("Event accepted by server")
             last_attempt = None
             event_pending = False
-        except Exception:
-            # Retry without adding serial output or repeating motor feedback.
-            pass
+        except Exception as error:
+            print(f"Event request failed; retrying: {error}")
 
     time.sleep(0.01)

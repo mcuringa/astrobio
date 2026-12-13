@@ -1,53 +1,45 @@
 import time
-import math
 import board
 import analogio
 import pwmio
-from adafruit_motor import servo
+
+print("[micro] running air.py")
+
+POT_PIN = board.A0
+METER_PIN = board.A3
+MIN_ADC = 0
+MAX_ADC = 6200
+PWM_FREQUENCY = 1000
+REFERENCE_VOLTS = 3.3
+FULL_SCALE_VOLTS = 3.0
 
 
-pot = analogio.AnalogIn(board.A1)
-needle_pwm = pwmio.PWMOut(board.A2, frequency=50, duty_cycle=0)
-needle = servo.Servo(needle_pwm, actuation_range=180)
-
-# calibration values for the potentiometer
-MIN_ADC = 456
-MAX_ADC = 50263
-TAPER = 8.0
+def pot_to_100(raw):
+    """Map a linear potentiometer reading to an integer from 0 to 100."""
+    fraction = (raw - MIN_ADC) / (MAX_ADC - MIN_ADC)
+    return round(max(0.0, min(1.0, fraction)) * 100)
 
 
-def sync_needle(gauge):
-    """Move the gauge needle from 180 to 0 degrees for a gauge value of 0–10."""
-    needle.angle = 180.0 - max(0.0, min(10.0, gauge)) * 18.0
+def gauge_to_duty(gauge):
+    """Map 0–100 to the PWM duty cycle for an average of 0–3 V."""
+    fraction = max(0.0, min(100.0, gauge)) / 100
+    return int(fraction * FULL_SCALE_VOLTS / REFERENCE_VOLTS * 65535)
 
 
-def pot_to_10(raw):
-    """Converts the raw potentiometer value to a 0–10 scale with logarithmic taper."""
-    x = (raw - MIN_ADC) / (MAX_ADC - MIN_ADC)
-    x = max(0.0, min(1.0, x))
+print("Air gauge test: A0 pot -> A3 meter (0–100%, 0–3 V)")
+pot = analogio.AnalogIn(POT_PIN)
+meter = pwmio.PWMOut(METER_PIN, frequency=PWM_FREQUENCY, duty_cycle=0)
 
-    # Correct logarithmic taper
-    linear = math.log(1 + (TAPER - 1) * x) / math.log(TAPER)
-
-    # Convert to 0–10
-    return round(linear * 10)
-
-def init():
-    raw = pot.value
-    gauge = pot_to_10(raw)
-    print(
-        f"Startup: Servo angle: {needle.angle} degrees, Pot raw: {raw}, Gauge: {gauge}")
-    sync_needle(gauge)
-
-    time.sleep(1.0)
-
-init()
-
-while True:
-    raw = pot.value
-    gauge = pot_to_10(raw)
-    sync_needle(gauge)
-
-    print(f"Gauge: {gauge}")
-
-    time.sleep(0.25)
+try:
+    while True:
+        raw = pot.value
+        gauge = pot_to_100(raw)
+        meter.duty_cycle = gauge_to_duty(gauge)
+        # Calculated PWM average, not a measured output voltage.
+        volts_out = meter.duty_cycle / 65535 * REFERENCE_VOLTS
+        print(f"A0 raw: {raw} | Meter: {gauge}% | A3 out (calculated): {volts_out:.2f} V")
+        time.sleep(0.25)
+finally:
+    meter.duty_cycle = 0
+    meter.deinit()
+    pot.deinit()

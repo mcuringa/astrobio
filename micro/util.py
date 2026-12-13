@@ -1,3 +1,5 @@
+print("[micro] running util.py")
+
 import wifi
 import config
 import adafruit_requests

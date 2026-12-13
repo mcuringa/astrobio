@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { temperatureOption } from '../src/components/planet-data/TemperatureChart'
+import { atmosphereOption } from '../src/components/planet-data/AtmosphereChart'
+import { seismicMonthlyOption } from '../src/components/planet-data/SeismicMonthlyChart'
+import { seismicHistoricalOption } from '../src/components/planet-data/SeismicHistoricalChart'
+import { type SurveyPlanet } from '../src/components/planet-data/types'
+import { findPlanetByTag } from '../src/services/planets'
+
+const planets: SurveyPlanet[] = JSON.parse(readFileSync(new URL('../../svr/data/planets.json', import.meta.url), 'utf8'))
+const earth = planets[0]
+// Builders return ECharts unions; these assertions inspect concrete chart contracts.
+const series = (option: ReturnType<typeof temperatureOption>) => option!.series as { type: string; data: unknown[]; smooth?: boolean; connectNulls?: boolean }[]
+const axis = (option: ReturnType<typeof temperatureOption>, key: 'xAxis' | 'yAxis') => option![key] as { min: number; max: number; data: string[] }
+
+test('all stored temperatures map to 24 min/quartile/median/max boxes without clipping', () => {
+  for (const planet of planets) {
+    const option = temperatureOption(planet)
+    assert.ok(option)
+    assert.equal(axis(option, 'xAxis').data.length, 24)
+    assert.equal(series(option)[0].data.length, 24)
+    for (const d of planet.temperature!) {
+      assert.deepEqual(series(option)[0].data[d.month + 24], [d.min, d.q1, d.median, d.q3, d.max])
+      assert.ok(axis(option, 'yAxis').min <= d.min)
+      assert.ok(axis(option, 'yAxis').max >= d.max)
+    }
+  }
+})
+
+test('atmosphere keeps gas ordering, omits zero, retains trace values and fixes 0–100 range', () => {
+  const option = atmosphereOption({ ...earth, atmo_N2_pct: 0, atmo_O2_pct: 0.04, atmo_Ar_pct: 0, atmo_CO2_pct: 99.96 })!
+  assert.deepEqual(axis(option, 'yAxis').data.slice(0, 2), ['O₂', 'CO₂'])
+  assert.equal(axis(option, 'xAxis').min, 0)
+  assert.equal(axis(option, 'xAxis').max, 100)
+  assert.equal(series(option)[0].data[0], 0.04)
+})
+
+test('missing arrays do not fabricate observations; empty history and zero counts are legitimate', () => {
+  assert.equal(temperatureOption({ ...earth, temperature: null }), null)
+  assert.equal(seismicMonthlyOption({ ...earth, seismic_monthly: null }), null)
+  assert.equal(seismicHistoricalOption({ ...earth, seismic_events: null }), null)
+  const zero = seismicMonthlyOption({ ...earth, seismic_monthly: [{ month: -24, count: 0 }] })!
+  assert.equal(series(zero)[0].data[0], 0)
+  assert.equal(series(zero)[0].data[1], null)
+  assert.equal(series(zero)[0].smooth, false)
+  assert.equal(series(zero)[0].connectNulls, false)
+  assert.deepEqual(series(seismicHistoricalOption({ ...earth, seismic_events: [] }))[0].data, [])
+})
+
+test('historical seismic observations remain individual points within un-clipped axes', () => {
+  for (const planet of planets) {
+    const option = seismicHistoricalOption(planet)
+    if (planet.seismic_events == null) { assert.equal(option, null); continue }
+    assert.equal(series(option)[0].type, 'scatter')
+    assert.equal(series(option)[0].data.length, planet.seismic_events.length)
+    for (const d of planet.seismic_events) {
+      assert.ok(d.year >= axis(option, 'xAxis').min && d.year <= axis(option, 'xAxis').max)
+      assert.ok(d.magnitude >= axis(option, 'yAxis').min && d.magnitude <= axis(option, 'yAxis').max)
+    }
+  }
+})
+
+test('tag lookup preserves hexadecimal identity including leading zeros', () => {
+  const assigned = [{ ...earth, tag_id: '0417B72B092289' }]
+  assert.equal(findPlanetByTag(assigned, '0417b72b092289'), assigned[0])
+  assert.equal(findPlanetByTag(assigned, '417B72B092289'), assigned[0])
+  assert.equal(findPlanetByTag(assigned, '0'), undefined)
+})

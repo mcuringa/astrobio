@@ -1,4 +1,5 @@
 # Generated from config.toml -- do not edit.
+print("[micro] running config.py")
 
 class wifi:
     ssid = 'mixi'

@@ -1,3 +1,5 @@
+print("[micro] running halls.py")
+
 import board
 import digitalio
 import time

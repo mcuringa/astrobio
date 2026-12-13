@@ -1,3 +1,5 @@
+print("[micro] running nav.py")
+
 import time
 import board
 import digitalio
@@ -5,7 +7,6 @@ from adafruit_debouncer import Debouncer
 import config
 import util
 
-print("running nav.py")
 
 
 def button(pin):

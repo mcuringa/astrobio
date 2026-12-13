@@ -8,7 +8,7 @@ export interface ShipStatus {
 }
 
 export interface CurrentPlanet {
-  planet_id: string
+  tag_id: string
   show: 'data' | 'nav'
 }
 
@@ -22,6 +22,7 @@ export const EventContext = createContext<{
   shipStatus: ShipStatus
   events: EventEntry[]
   currentPlanet: CurrentPlanet | null
-}>({ events: [], currentPlanet: null, shipStatus: { pitch: 0, yaw: 0, roll: 0, velocity: 0 } })
+  planetLeaving: boolean
+}>({ events: [], currentPlanet: null, planetLeaving: false, shipStatus: { pitch: 0, yaw: 0, roll: 0, velocity: 0 } })
 
 export const useServerEvents = () => useContext(EventContext)

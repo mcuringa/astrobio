@@ -27,7 +27,7 @@ test('planet API lists, validates, and persists tag updates without changing oth
     const patch = (id: string, body: unknown) => fetch(`${url}/${id}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
-    for (const tag_id of [undefined, null, '123', -1, 1.5]) {
+    for (const tag_id of [undefined, null, '123', 'not-hex', '', -1, 1.5]) {
       assert.equal((await patch('1', { tag_id })).status, 400);
     }
     assert.equal((await patch('invalid', { tag_id: 123 })).status, 400);
@@ -39,6 +39,10 @@ test('planet API lists, validates, and persists tag updates without changing oth
     assert.deepEqual(await response.json(), expected[0]);
     assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), expected);
     assert.deepEqual(await (await fetch(url)).json(), expected);
+    const hexResponse = await patch('1', { tag_id: '0417b72b092289' });
+    assert.equal(hexResponse.status, 200);
+    assert.equal((await hexResponse.json()).tag_id, '0417B72B092289');
+    assert.equal(JSON.parse(readFileSync(file, 'utf8'))[0].tag_id, '0417B72B092289');
     assert.equal((await patch('1', { tag_id: 0 })).status, 200);
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));

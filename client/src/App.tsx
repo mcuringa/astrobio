@@ -5,6 +5,7 @@ import LockScreen from './views/LockScreen'
 import PlanetData from './views/PlanetData'
 import NavScreen from './views/NavScreen'
 import PlanetDB from './views/PlanetDB'
+import ScreenHeader from './components/ScreenHeader'
 
 export default function App() {
   return (
@@ -14,8 +15,8 @@ export default function App() {
         <Route
           path="/"
           element={
-            <main style={{ margin: 'auto', padding: '32px 24px' }}>
-              <h1>Astrobio</h1>
+            <main className="screen-selection">
+              <ScreenHeader title="Astrobio" subtitle="Mission console" />
               <p>Choose a screen to open.</p>
               <nav
                 aria-label="Screen selection"

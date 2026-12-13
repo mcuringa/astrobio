@@ -8,6 +8,7 @@
   --text-h: #e6f1f5;
   --accent: #6fe1cf;
   --console-border: #29404c;
+  --header-border: var(--console-border);
   width: 100%;
   min-height: 100svh;
   padding: 28px 32px 16px;
@@ -15,7 +16,7 @@
   text-align: left;
   color: #a9bdc8;
   color-scheme: dark;
-  font: 14px/1.6 var(--mono);
+  font: 16px/1.6 var(--sans);
   background: linear-gradient(rgba(75, 123, 147, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(75, 123, 147, .035) 1px, transparent 1px), #080f17;
   background-size: 40px 40px;
   display: flex;
@@ -23,24 +24,14 @@
   gap: 24px;
 }
 
-.admin-header, .admin-brand, .admin-status-bar, .admin-footer {
+.admin-status-bar, .admin-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
 }
 
-.admin-brand { justify-content: flex-start; }
-.admin-insignia {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid #6fe1cf;
-  border-radius: 50%;
-  color: #6fe1cf;
-  font: italic 32px var(--sans);
-}
+.admin .screen-header { margin-bottom: 0; }
 
 .admin .admin-eyebrow {
   color: #7f9cab;
@@ -48,13 +39,6 @@
   letter-spacing: 2px;
   font-size: 10px;
   margin-bottom: 8px;
-}
-
-.admin h1 {
-  margin: 0;
-  font: 500 clamp(24px, 3vw, 38px)/1.2 var(--sans);
-  letter-spacing: .5px;
-  text-transform: uppercase;
 }
 
 .admin-clock { text-align: right; }
@@ -133,7 +117,6 @@
 
 @media (max-width: 760px) {
   .admin { padding: 20px 16px; gap: 16px; }
-  .admin-header { flex-wrap: wrap; }
   .admin-clock { text-align: left; }
   .admin-panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .admin-panels > .admin-telemetry { grid-row: auto; }

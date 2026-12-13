@@ -3,7 +3,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 interface Planet {
   planet_id: number;
-  tag_id: number;
+  tag_id: string | number;
   [key: string]: unknown;
 }
 
@@ -22,8 +22,9 @@ export function planetsRouter(dataFile: string): Router {
       res.status(400).json({ error: 'planet_id must be a nonnegative safe integer' });
       return;
     }
-    if (!Number.isSafeInteger(tagId) || tagId < 0) {
-      res.status(400).json({ error: 'tag_id must be a nonnegative safe integer' });
+    const isHexTag = typeof tagId === 'string' && /^(?:[\da-f]{2})+$/i.test(tagId);
+    if (!isHexTag && (!Number.isSafeInteger(tagId) || tagId < 0)) {
+      res.status(400).json({ error: 'tag_id must be a hex byte string or nonnegative safe integer' });
       return;
     }
 
@@ -34,7 +35,7 @@ export function planetsRouter(dataFile: string): Router {
       return;
     }
 
-    planet.tag_id = tagId;
+    planet.tag_id = isHexTag ? tagId.toUpperCase() : tagId;
     // Replace atomically so an interrupted write cannot truncate the data file.
     const temporaryFile = `${dataFile}.tmp`;
     writeFileSync(temporaryFile, JSON.stringify(planets, null, 2) + '\n');

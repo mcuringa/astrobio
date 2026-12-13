@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './PlanetDB.css'
+import ScreenHeader from '../components/ScreenHeader'
 
 interface Planet {
   planet_id: number
@@ -43,10 +44,9 @@ export default function PlanetDB() {
 
   return (
     <main className="planet-db">
-      <header className="planet-db-header">
-        <div><p className="planet-db-eyebrow">Planetary catalogue</p><h1>PlanetDB</h1></div>
+      <ScreenHeader title="PlanetDB" subtitle="Planetary catalogue">
         <Link to="/">← All screens</Link>
-      </header>
+      </ScreenHeader>
       {loading ? <p role="status">Loading planets…</p> : error ? (
         <div role="alert">
           <p>{error}</p>

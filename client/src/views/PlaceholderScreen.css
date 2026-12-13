@@ -13,3 +13,22 @@
   min-height: 0;
   object-fit: contain;
 }
+
+#root:has(.nav-screen) { width: 100%; max-width: none; border: 0; }
+.nav-screen {
+  --text-h: #eef9f7;
+  --header-border: #29434a;
+  padding: 28px 32px;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #081419;
+  color: #b8cdd0;
+}
+.nav-screen-preview { flex: 1; display: grid; place-items: center; min-height: 0; }
+.nav-screen-preview img { display: block; max-width: 100%; max-height: calc(100svh - 180px); object-fit: contain; }
+
+@media (max-width: 760px) {
+  .nav-screen { padding: 20px 16px; }
+}

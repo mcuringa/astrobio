@@ -1,0 +1,69 @@
+#root:has(.planet-data) { width: 100%; max-width: none; height: 100svh; min-height: 0; border: 0; }
+
+.planet-data {
+  --text-h: #eef6f8;
+  --header-border: #304551;
+  box-sizing: border-box;
+  height: 100svh;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 28px;
+  overflow: hidden;
+  background: #080f17;
+  color: #b0c5ce;
+  text-align: left;
+  font: 500 20px/1.25 var(--sans);
+  color-scheme: dark;
+}
+
+.planet-data .screen-header { flex: 0 0 88px; box-sizing: border-box; padding-bottom: 12px; margin: 0; }
+.planet-data .screen-header-brand { flex: 1; }
+.planet-data .screen-header-title { font-size: 46px; line-height: 1.05; }
+.planet-data .screen-header-subtitle { font-size: 20px; text-transform: none; letter-spacing: 1px; }
+.planet-data .screen-header-logo { width: 72px; height: 72px; }
+
+.planet-data-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'metadata temperature temperature' 'metadata atmosphere coverage' 'recent recent history';
+  gap: 14px;
+}
+
+.survey-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px 4px; box-sizing: border-box; border: 1px solid #304551; background: #0d1822; overflow: hidden; }
+.survey-panel-heading { flex: 0 0 auto; padding-bottom: 6px; }
+.survey-panel h2 { margin: 0; font: 600 26px/1.1 var(--heading); color: #eef6f8; }
+.survey-panel-heading p { margin: 4px 0 0; font-size: 17px; line-height: 1.1; color: #b0c5ce; }
+.survey-chart { position: relative; flex: 1; min-height: 0; width: 100%; }
+.survey-chart > .echarts-for-react { position: absolute !important; inset: 0; }
+.survey-measurement-state { flex: 1; display: grid; place-content: center; text-align: center; font-size: 24px; }
+.survey-metadata { grid-area: metadata; }
+.survey-temperature { grid-area: temperature; }
+.survey-atmosphere { grid-area: atmosphere; }
+.survey-coverage { grid-area: coverage; }
+.survey-recent { grid-area: recent; }
+.survey-history { grid-area: history; }
+.survey-metadata dl { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; margin: 8px 0; }
+.survey-metadata dl > div { padding: 10px 0; border-top: 1px solid #263b47; }
+.survey-metadata dt { font-size: 19px; color: #b0c5ce; }
+.survey-metadata dd { margin: 5px 0 0; font-size: 32px; line-height: 1.1; color: #eef6f8; font-variant-numeric: tabular-nums; }
+.survey-metadata dd span { font-size: 19px; color: #b0c5ce; }
+.planet-data-state { display: grid; flex: 1; place-content: center; text-align: center; font-size: 36px; }
+
+@media (max-width: 1400px), (max-height: 850px) {
+  .planet-data { padding: 12px 18px; gap: 10px; }
+  .planet-data .screen-header { flex-basis: 72px; }
+  .planet-data .screen-header-title { font-size: 34px; }
+  .planet-data .screen-header-logo { width: 56px; height: 56px; }
+  .planet-data-grid { grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .survey-panel { padding: 10px 12px 0; }
+  .survey-panel h2 { font-size: 22px; }
+  .survey-panel-heading p { font-size: 15px; }
+  .survey-metadata dt, .survey-metadata dd span { font-size: 16px; }
+  .survey-metadata dd { font-size: 26px; }
+}
