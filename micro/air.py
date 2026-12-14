@@ -8,7 +8,8 @@ print("[micro] running air.py")
 POT_PIN = board.A0
 METER_PIN = board.A3
 MIN_ADC = 0
-MAX_ADC = 6200
+# Calibrated maximum potentiometer reading.
+MAX_ADC = 62000
 PWM_FREQUENCY = 1000
 REFERENCE_VOLTS = 3.3
 FULL_SCALE_VOLTS = 3.0

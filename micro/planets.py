@@ -36,25 +36,19 @@ hall = digitalio.DigitalInOut(board.A0)
 hall.switch_to_input(pull=digitalio.Pull.UP)
 hall_state = Debouncer(hall, interval=0.05)
 
-motor = digitalio.DigitalInOut(board.A1)
-motor.switch_to_output(value=False)
-
-
-def buzz(count):
-    for pulse in range(count):
-        motor.value = True
-        try:
-            time.sleep(0.15)
-        finally:
-            motor.value = False
-        if pulse < count - 1:
-            time.sleep(0.15)
-
-
 tag_id = None
 detected_nav = None
-LUX_THRESHOLD = 50
+# Compare against uncovered ambient light, including in brighter rooms.
+LIGHT_COVER_RATIO = 0.85
+LIGHT_RELEASE_RATIO = 0.92
+ambient_lux = None
 PRESENCE_DEBOUNCE = 0.2
+HALL_SETTLE_TIME = 0.6
+HALL_DATA_SETTLE_TIME = 0.2
+HALL_NAV_SETTLE_TIME = 1.0
+tag_detected_at = None
+hall_candidate = hall_state.value
+hall_changed_at = time.monotonic()
 covered = False
 card_presence = Debouncer(lambda: covered, interval=PRESENCE_DEBOUNCE)
 last_attempt = None
@@ -73,11 +67,22 @@ pixels[0] = (0, 255, 0)
 while True:
     _, green, _, _ = sensor.rgb_ir
     lux = sensor.calculate_lux(green)
-    covered = lux < LUX_THRESHOLD
+    if ambient_lux is None:
+        ambient_lux = max(lux, 1)
+    if covered:
+        covered = lux < ambient_lux * LIGHT_RELEASE_RATIO
+    else:
+        covered = lux < ambient_lux * LIGHT_COVER_RATIO
+    # Freeze the baseline while covered so a stationary card stays detected.
+    if not covered and not card_presence.value:
+        ambient_lux += (lux - ambient_lux) * 0.01
     card_presence.update()
     hall_state.update()
     hall_raw = hall.value
     now = time.monotonic()
+    if hall_raw != hall_candidate:
+        hall_candidate = hall_raw
+        hall_changed_at = now
     debug_state = (hall_raw, hall_state.value, covered, card_presence.value)
     if last_debug_at is None or now - last_debug_at >= 5 or debug_state != last_debug_state:
         print(
@@ -92,6 +97,7 @@ while True:
         print(f"card removed: {tag_id}")
         tag_id = None
         detected_nav = None
+        tag_detected_at = None
         event_pending = True
 
     # Allow a full ACK timeout, then poll the SAME outstanding request.
@@ -141,23 +147,34 @@ while True:
             nfc_needs_recovery = True
             nfc_retry_at = time.monotonic() + 1
             print(f"NFC protocol error; reinitializing in 1 s: {error}")
-    tag_changed = False
     if card_presence.value and covered and uid is not None:
         new_id = uid.hex().upper()
-        tag_changed = new_id != tag_id
-        tag_id = new_id
-    # A known card's Hall mode can change even without another NFC response.
+        if new_id != tag_id:
+            tag_id = new_id
+            detected_nav = None
+            tag_detected_at = time.monotonic()
+            event_pending = False
     if card_presence.value and covered and tag_id is not None:
         # Active-low sensor: no magnet (high) selects navigation.
         new_nav = hall_state.value
-        if tag_changed or new_nav != detected_nav:
+        # Settle insertion before the first event, then allow live mode changes.
+        # Losing the magnet may mean removal, so give light detection more time
+        # before switching to nav. Detecting the magnet can select data sooner.
+        mode_settle_time = HALL_NAV_SETTLE_TIME if new_nav else HALL_DATA_SETTLE_TIME
+        hall_settled = (
+            hall_candidate == new_nav
+            and now - hall_changed_at >= mode_settle_time
+            and now - tag_detected_at >= HALL_SETTLE_TIME
+        )
+        if hall_settled and new_nav != detected_nav:
             detected_nav = new_nav
             event_pending = True
             print(f"nfc read: {tag_id} {'nav' if detected_nav else 'data'}")
-            buzz(2 if detected_nav else 1)
 
     now = time.monotonic()
-    if event_pending and (
+    if event_pending and (tag_id is None or (
+        detected_nav is not None and card_presence.value and covered
+    )) and (
         last_attempt is None or now - last_attempt >= 2
     ):
         last_attempt = now
