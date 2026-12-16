@@ -93,22 +93,6 @@ This builds both projects, starts the Node server, and opens Chromium at
 terminal to stop the server. In a new terminal, run `source .venv/bin/activate`
 before using Invoke again.
 
-<<<<<<< HEAD
-=======
-### Development
-
-With the virtual environment active, run:
-
-```bash
-invoke run-dev
-```
-
-Open <http://127.0.0.1:5173>. The server restarts automatically when its source
-changes, and Vite updates the client in the browser as you edit. API and
-WebSocket requests are proxied to the server on port 3000. Ports 3000 and 5173
-must be available. Press Ctrl+C to stop both development processes.
-
->>>>>>> 24f3d6334ae6518caae300c6800807d47066cdc9
 ### Optional: CircuitPython hardware
 
 For the microcontroller, install CircuitPython on the board and connect it so
@@ -145,8 +129,9 @@ also appear as a mounted drive named `CIRCUITPY`.
 
 ### Mission clock
 
-Manage the game clock at `/admin`. It defaults to 60 minutes. Start / Reset
-starts a fresh 60-minute mission; Pause freezes the countdown, and Resume
+Manage the game clock at `/admin`. It defaults to 30 minutes (configure new missions with the server environment
+variable `MISSION_DURATION_SECONDS`). Start / Reset starts a fresh mission using
+the configured duration; Pause freezes the countdown, and Resume
 continues it. Set time remaining accepts `mm:ss` (minutes may exceed 99),
 keeps the current running/paused state, and does not change the reset duration.
 The clock stops displaying time at zero.
@@ -184,3 +169,63 @@ New connections receive the latest status; restarting the server resets it to ze
 and A1/A0 increase/decrease yaw, one degree per press. It posts the initial zero
 attitude and subsequent changes to `config.addresses.API_SERVER`, retrying failed
 updates every two seconds. Roll and velocity remain zero until set through the API.
+
+
+### Operational display
+
+Open `/ship-status` for the passive full-screen operational display. It shares
+socket state and the mission clock with the admin console. The clock is ready
+at 30:00 for a new mission; start it from `/admin`. Existing saved clock state is restored until Start / Reset begins a new mission
+using `MISSION_DURATION_SECONDS`.
+
+`GET /api/ship-status` returns the current system map. Puzzle handlers update
+individual systems with `PATCH /api/ship-status`, for example:
+
+```json
+{"life_support":"NOMINAL","oxygen_level":"NOMINAL"}
+```
+
+System IDs are `communications`, `autopilot`, `computer_systems`, `life_support`, `oxygen_level`,
+`navigation`, and `propulsion`. Valid statuses are `DAMAGED`, `DEGRADED`, `LOW`,
+`MANUAL`, `STANDBY`, `NOMINAL`, and `ONLINE`. Communications and Autopilot always remain
+`DAMAGED`; requests attempting to change them are rejected atomically.
+Accepted changes broadcast `{"type":"ship-status","systems":{...}}` over the
+existing socket. New connections receive the full current map. System states
+are retained in server memory and return to their initial values on restart.
+The display keeps Propulsion last unless Life Support is online, in which case
+Life Support moves to the bottom. Planet selections open the planet data or
+navigation screen; removing the planet fades back to Ship Status.
+
+
+Air events (`{"air":{"oxygen":21,"nitrogen":78,"argon":1}}`) automatically
+set degraded Life Support to `ONLINE` when oxygen is 20–22%, nitrogen is 77–79%,
+and argon is 1–2%, inclusive. An online system returns to `DEGRADED` when any gas
+leaves that range, restoring its original row position. The first air reading of a game is silent. The first changed reading, or a
+change after more than one minute without a change, announces the full gas
+script. Changes within one minute announce only the changed gases. Identical
+readings stay silent and do not reset the timer. Start / Reset clears this speech
+history; Pause / Resume preserves it. Spoken transitions append “Life support optimal” or “Life support
+degraded” after the levels. Repeated updates within the same state do not repeat
+the transition phrase.
+
+
+### Engine audio display
+
+Open `/engine` to loop rumble until `{"engine":"launch"}` is received via
+`/api/events`. Launch stops rumble and plays the launch clip once. On natural
+completion, all audio stops and the view posts `{"engine":"landed"}` to
+`/api/events`. Duplicate launch events are ignored after launch begins.
+
+Audio lives in `client/src/assets/audio/`: `rumble.mp3` (or `rumble.wav`) and
+`thruster.mp3` (or `launch.mp3` / `launch.wav`). The view also accepts
+`{"type":"engine","action":"launch"}` via the existing socket. It listens
+only while open, without replaying historical events. Leaving the view stops
+playback without emitting landed. If browser autoplay is blocked, use the
+Enable audio button.
+
+
+Navigation adds a debounced **launch** button between SCK and GND, posting
+`{"engine":"launch"}` to `/api/events`. Failed sends retry every two seconds.
+The **distance** potentiometer uses SDA for its wiper, with outer terminals on
+3V and GND. Its reading is normalized to 0–100% with 0.75-point hysteresis,
+included as `distance` in `/api/nav` updates, and displayed in Admin telemetry.

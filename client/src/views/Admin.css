@@ -124,6 +124,29 @@
 }
 
 .mission-countdown { display: block; color: #6fe1cf; font-size: 42px; font-variant-numeric: tabular-nums; }
-.mission-clock-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.mission-clock-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
+.mission-clock-readout { flex-shrink: 0; }
+.mission-clock-readout p { font-size: 12px; }
+.mission-clock-actions { display: flex; gap: 6px; }
+.admin .mission-clock button { padding: 6px 10px; font-size: 13px; letter-spacing: .5px; white-space: nowrap; }
+.admin .mission-clock-set { display: grid; grid-template-columns: max-content max-content; gap: 4px 8px; align-items: center; }
+.mission-clock-set label { grid-column: 1 / -1; }
+.admin .mission-clock-set input { width: 8ch; box-sizing: content-box; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.mission-clock > [role="status"]:not(:empty) { margin-top: 8px; font-size: 12px; }
 .admin input { padding: 12px; font: inherit; color: #e6f1f5; background: #080f17; border: 1px solid var(--console-border); min-width: 0; }
 .admin input:focus-visible { outline: 2px solid #e7bc70; outline-offset: 3px; }
+
+.admin-gas-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.admin-gas-levels > div { padding: 12px; background: #080f17; border: 1px solid var(--console-border); }
+.admin-gas-levels dt { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.admin-gas-levels dd { margin: 0; color: #6fe1cf; font-size: clamp(24px, 3vw, 40px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-systems { width: 100%; border-collapse: collapse; }
+.admin-systems thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7f9cab; }
+.admin-systems th, .admin-systems td { padding: 7px 0; border-bottom: 1px solid var(--console-border); text-align: left; }
+.admin-systems tbody th { color: #e6f1f5; font-weight: 500; }
+.admin-systems td:last-child, .admin-systems th:last-child { text-align: right; }
+.admin-system-label { display: inline-block; min-width: 10ch; padding: 2px 8px; box-sizing: border-box; text-align: center; color: #fff; background: #333; font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000; }
+.admin-system-damaged { background: #ff3547; }
+.admin-system-degraded, .admin-system-low { background: #ffb800; }
+.admin-system-manual, .admin-system-standby { background: #00bfff; }
+.admin-system-nominal, .admin-system-online { background: #00ef75; }

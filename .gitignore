@@ -156,3 +156,4 @@ config.toml
 
 # Persistent mission clock
 svr/data/
+__pycache__

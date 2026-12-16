@@ -42,53 +42,6 @@ def get_voices(c):
 
 
 @task
-def run_dev(c):
-    """Watch server and client code and serve the app at http://127.0.0.1:5173."""
-    root = Path(__file__).resolve().parent
-    processes = []
-    try:
-        for project, args in (
-            ("svr", []),
-            ("client", ["--", "--host", "127.0.0.1", "--port", "5173", "--strictPort"]),
-        ):
-            process = subprocess.Popen(
-                ["npm", "run", "dev", *args],
-                cwd=root / project,
-                start_new_session=True,
-            )
-            processes.append((project, process))
-        print("Development app: http://127.0.0.1:5173. Press Ctrl+C to stop.", flush=True)
-        while True:
-            for project, process in processes:
-                if process.poll() is not None:
-                    raise Exit(
-                        f"{project} development process exited with code {process.returncode}.",
-                        code=1,
-                    )
-            time.sleep(0.2)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        # npm and the watchers spawn children; stop their entire process groups.
-        for _, process in processes:
-            try:
-                os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-        for _, process in processes:
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
-            finally:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
-
-
-@task
 def run_all(c):
     """Build the app, start the server, and open it in Chromium."""
     root = Path(__file__).resolve().parent

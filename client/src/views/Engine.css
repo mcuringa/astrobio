@@ -1,0 +1,16 @@
+.engine-screen {
+  --text-h: #f3f7ff;
+  --header-border: #333;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: clamp(16px, 3vw, 48px);
+  background: #000;
+  color: #f3f7ff;
+}
+.engine-readout { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.engine-state { font-size: clamp(40px, 8vw, 120px); font-weight: 600; text-transform: uppercase; }
+.engine-readout button { padding: 12px 24px; color: #fff; background: #002255; border: 1px solid #8bceff; cursor: pointer; }
+.engine-readout [role="alert"] { color: #ffca66; }

@@ -1,17 +1,27 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { listenForPlanetEvents } from './events'
 import { EventContext, type CurrentPlanet, type EventEntry, type ShipStatus } from './eventContext'
 import './PlanetTransition.css'
+import { isAirLevels, type AirLevels } from './air'
+import { isSystems, type Systems, type ClockSample } from './shipSystems'
 
 const PLANET_FADE_MS = 2000
 
 export function EventProvider({ children }: { children: ReactNode }) {
-  const [shipStatus, setShipStatus] = useState<ShipStatus>({ pitch: 0, yaw: 0, roll: 0, velocity: 0 })
+  const [shipStatus, setShipStatus] = useState<ShipStatus>({ pitch: 0, yaw: 0, roll: 0, velocity: 0, distance: 0 })
+  const [air, setAir] = useState<AirLevels | null>(null)
+  const [systems, setSystems] = useState<Systems | null>(null)
+  const [clock, setClock] = useState<ClockSample | null>(null)
   const [events, setEvents] = useState<EventEntry[]>([])
   const [currentPlanet, setCurrentPlanet] = useState<CurrentPlanet | null>(null)
   const [leavingScreen, setLeavingScreen] = useState<string | null>(null)
   const removalTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const listeners = useRef(new Set<(payload: unknown) => void>())
+  const subscribe = useCallback((listener: (payload: unknown) => void) => {
+    listeners.current.add(listener)
+    return () => { listeners.current.delete(listener) }
+  }, [])
   const sequence = useRef(0)
   const location = useLocation()
   const pathname = useRef(location.pathname)
@@ -31,15 +41,25 @@ export function EventProvider({ children }: { children: ReactNode }) {
       removalTimer.current = undefined
       setLeavingScreen(null)
       setCurrentPlanet({ tag_id: event.tag_id, show })
-      if (pathname.current === '/planet-db' || pathname.current === '/admin' || pathname.current.startsWith('/admin/')) return
+      if (pathname.current === '/engine' || pathname.current === '/planet-db' || pathname.current === '/admin' || pathname.current.startsWith('/admin/')) return
       const screen = show === 'data' ? '/planet-data' : '/nav'
       console.info(`[planets] Received ${show} selection; opening ${screen}`)
       navigateTo(`${screen}?tag_id=${encodeURIComponent(event.tag_id)}`)
     }, (payload) => {
+      for (const listener of listeners.current) listener(payload)
+      if (typeof payload === 'object' && payload !== null) {
+        const event = payload as Record<string, unknown>
+        if (isAirLevels(event.air)) setAir(event.air)
+        if (event.type === 'ship-status' && isSystems(event.systems)) setSystems(event.systems)
+        if (event.type === 'time-remaining' && typeof event.time_remaining === 'number' &&
+            Number.isFinite(event.time_remaining) && typeof event.running === 'boolean') {
+          setClock({ time_remaining: event.time_remaining, running: event.running, received: performance.now() })
+        }
+      }
       if (typeof payload === 'object' && payload !== null && 'type' in payload && payload.type === 'nav') {
         const state = payload as Record<string, unknown>
-        if ([state.pitch, state.yaw, state.roll, state.velocity].every(value => typeof value === 'number' && Number.isFinite(value))) {
-          setShipStatus({ pitch: state.pitch as number, yaw: state.yaw as number, roll: state.roll as number, velocity: state.velocity as number })
+        if ([state.pitch, state.yaw, state.roll, state.velocity, state.distance].every(value => typeof value === 'number' && Number.isFinite(value))) {
+          setShipStatus({ pitch: state.pitch as number, yaw: state.yaw as number, roll: state.roll as number, velocity: state.velocity as number, distance: state.distance as number })
         }
       }
       const entry = { id: ++sequence.current, time: new Date().toISOString(), payload }
@@ -55,7 +75,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
           removalTimer.current = undefined
           setCurrentPlanet(null)
           setLeavingScreen(null)
-          if (pathname.current === screen) navigateTo('/lockscreen')
+          if (pathname.current === screen) navigateTo('/ship-status')
         }, delay)
       } else {
         setCurrentPlanet(null)
@@ -69,7 +89,7 @@ export function EventProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <EventContext.Provider value={{ events, currentPlanet, shipStatus, planetLeaving: leavingScreen === location.pathname }}>
+    <EventContext.Provider value={{ subscribe, air, systems, clock, events, currentPlanet, shipStatus, planetLeaving: leavingScreen === location.pathname }}>
       {children}
     </EventContext.Provider>
   )

@@ -10,8 +10,8 @@ interface ClockState {
 export class MissionClock {
   private state: ClockState;
 
-  constructor(private file: string, private now = Date.now) {
-    this.state = { start_time: null, duration_seconds: 3600, paused_at: null };
+  constructor(private file: string, private now = Date.now, private durationSeconds = 1800) {
+    this.state = { start_time: null, duration_seconds: durationSeconds, paused_at: null };
     if (existsSync(file)) {
       const saved = JSON.parse(readFileSync(file, 'utf8'));
       if (!saved || !Number.isFinite(saved.duration_seconds) || saved.duration_seconds < 0 ||
@@ -45,7 +45,7 @@ export class MissionClock {
       if (this.state.paused_at === null) return this.snapshot();
       return this.save({ ...this.state, start_time: this.state.start_time + now - this.state.paused_at, paused_at: null });
     }
-    return this.save({ ...this.state, start_time: now, paused_at: null });
+    return this.save({ ...this.state, start_time: now, duration_seconds: this.durationSeconds, paused_at: null });
   }
 
   pause() {

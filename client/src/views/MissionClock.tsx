@@ -13,7 +13,7 @@ export default function MissionClock() {
   const { events } = useServerEvents()
   const [sample, setSample] = useState<{ state: ClockState; received: number } | null>(null)
   const [now, setNow] = useState(() => Date.now())
-  const [input, setInput] = useState('60:00')
+  const [input, setInput] = useState('30:00')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
 
@@ -54,20 +54,24 @@ export default function MissionClock() {
   const valid = /^\d{2,}:[0-5]\d$/.test(input)
   const [minutes, seconds] = input.split(':').map(Number)
 
-  return <section aria-labelledby="mission-clock-heading">
+  return <section className="mission-clock" aria-labelledby="mission-clock-heading">
     <p className="admin-eyebrow">04 / Mission timing</p>
     <h2 id="mission-clock-heading">Game Clock</h2>
+    <div className="mission-clock-row">
+    <div className="mission-clock-readout">
     <output className="mission-countdown" aria-label="Time remaining">{current ? `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}` : '—:—'}</output>
     <p>{current ? current.state.running ? 'Running' : remaining === 0 ? 'Time expired' : current.state.start_time === null ? 'Ready' : 'Paused' : 'Loading…'}</p>
+    </div>
     <div className="mission-clock-actions">
       <button disabled={busy || !current} onClick={() => update('/start')}>Start / Reset</button>
       <button disabled={busy || !current?.state.running} onClick={() => update('/pause')}>Pause</button>
       <button disabled={busy || !current || current.state.running || current.state.start_time === null || remaining === 0} onClick={() => update('/start', { reset: false })}>Resume</button>
     </div>
-    <form onSubmit={(event) => { event.preventDefault(); if (valid && Number.isSafeInteger(minutes * 60 + seconds)) void update('', { time_remaining: minutes * 60 + seconds }, 'PUT') }}>
+    </div>
+    <form className="mission-clock-set" onSubmit={(event) => { event.preventDefault(); if (valid && Number.isSafeInteger(minutes * 60 + seconds)) void update('', { time_remaining: minutes * 60 + seconds }, 'PUT') }}>
       <label htmlFor="mission-remaining">Time remaining (mm:ss)</label>
-      <input id="mission-remaining" value={input} onChange={(event) => setInput(event.target.value)} placeholder="60:00" pattern="[0-9]{2,}:[0-5][0-9]" required />
-      <button disabled={busy || !current || !valid || !Number.isSafeInteger(minutes * 60 + seconds)}>Set time remaining</button>
+      <input id="mission-remaining" value={input} onChange={(event) => setInput(event.target.value)} placeholder="30:00" pattern="[0-9]{2,}:[0-5][0-9]" required />
+      <button disabled={busy || !current || !valid || !Number.isSafeInteger(minutes * 60 + seconds)}>Set</button>
     </form>
     <p role="status">{status}</p>
   </section>

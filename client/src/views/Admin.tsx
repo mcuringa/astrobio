@@ -3,9 +3,10 @@ import './Admin.css'
 import MissionClock from './MissionClock'
 import { useServerEvents } from '../services/eventContext'
 import ScreenHeader from '../components/ScreenHeader'
+import { orderedSystemRows } from '../services/shipSystems'
 
 export default function Admin() {
-  const { events, currentPlanet, shipStatus } = useServerEvents()
+  const { events, currentPlanet, shipStatus, air, systems } = useServerEvents()
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState('')
@@ -41,7 +42,7 @@ export default function Admin() {
   return (
     <main className="admin">
       <ScreenHeader title="Mission Control" subtitle="Ground operations">
-        <div className="admin-clock"><span>UTC / Server console</span><time dateTime={clock.toISOString()}>{clock.toISOString().slice(11, 19)}</time></div>
+        <div className="admin-clock"><span>Local time / Server console</span><time dateTime={clock.toISOString()}>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}</time></div>
       </ScreenHeader>
       <div className="admin-status-bar">
         <span><i className={currentPlanet ? 'admin-indicator active' : 'admin-indicator'} aria-hidden="true" />{currentPlanet ? 'Planet acquired' : 'Awaiting planet'}</span>
@@ -52,13 +53,38 @@ export default function Admin() {
         <MissionClock />
         <section aria-labelledby="ship-status-heading">
           <p className="admin-eyebrow">05 / Navigation telemetry</p>
-          <h2 id="ship-status-heading">Current Ship Status</h2>
+          <h2 id="ship-status-heading">Navigation Telemetry</h2>
           <dl className="admin-planet" aria-live="polite" aria-atomic="true">
             <dt>Pitch</dt><dd>{shipStatus.pitch}°</dd>
             <dt>Yaw</dt><dd>{shipStatus.yaw}°</dd>
             <dt>Roll</dt><dd>{shipStatus.roll}°</dd>
             <dt>Velocity</dt><dd>{shipStatus.velocity}</dd>
+            <dt>Distance</dt><dd>{shipStatus.distance}%</dd>
           </dl>
+        </section>
+        <section aria-labelledby="gas-levels-heading">
+          <p className="admin-eyebrow">06 / Life support telemetry</p>
+          <h2 id="gas-levels-heading">Gas Levels</h2>
+          <dl className="admin-gas-levels" aria-live="polite" aria-atomic="true">
+            <div><dt>Oxygen</dt><dd>{air ? `${air.oxygen}%` : '—'}</dd></div>
+            <div><dt>Nitrogen</dt><dd>{air ? `${air.nitrogen}%` : '—'}</dd></div>
+            <div><dt>Argon</dt><dd>{air ? `${air.argon}%` : '—'}</dd></div>
+          </dl>
+          {!air && <p>Waiting for gas readings…</p>}
+        </section>
+        <section aria-labelledby="systems-heading">
+          <p className="admin-eyebrow">07 / Operational overview</p>
+          <h2 id="systems-heading">Ship Status</h2>
+          <table className="admin-systems" aria-live="polite">
+            <thead><tr><th scope="col">System</th><th scope="col">Status</th></tr></thead>
+            <tbody>{orderedSystemRows(systems).map(([id, label]) => {
+              const systemStatus = systems?.[id]
+              return <tr key={id}>
+                <th scope="row">{label}</th>
+                <td><span className={`admin-system-label${systemStatus ? ` admin-system-${systemStatus.toLowerCase()}` : ''}`}>{systemStatus ?? '—'}</span></td>
+              </tr>
+            })}</tbody>
+          </table>
         </section>
         <section className="admin-telemetry" aria-labelledby="event-log-heading">
           <p className="admin-eyebrow">01 / Incoming telemetry</p>

@@ -1,10 +1,13 @@
 import { createContext, useContext } from 'react'
+import type { AirLevels } from './air'
+import type { Systems, ClockSample } from './shipSystems'
 
 export interface ShipStatus {
   pitch: number
   yaw: number
   roll: number
   velocity: number
+  distance: number
 }
 
 export interface CurrentPlanet {
@@ -20,9 +23,13 @@ export interface EventEntry {
 
 export const EventContext = createContext<{
   shipStatus: ShipStatus
+  air: AirLevels | null
+  systems: Systems | null
+  clock: ClockSample | null
+  subscribe: (listener: (payload: unknown) => void) => () => void
   events: EventEntry[]
   currentPlanet: CurrentPlanet | null
   planetLeaving: boolean
-}>({ events: [], currentPlanet: null, planetLeaving: false, shipStatus: { pitch: 0, yaw: 0, roll: 0, velocity: 0 } })
+}>({ subscribe: () => () => {}, air: null, systems: null, clock: null, events: [], currentPlanet: null, planetLeaving: false, shipStatus: { pitch: 0, yaw: 0, roll: 0, velocity: 0, distance: 0 } })
 
 export const useServerEvents = () => useContext(EventContext)

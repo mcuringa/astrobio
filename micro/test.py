@@ -2,6 +2,8 @@ import pwmio
 import time
 import analogio
 import board
+import digitalio
+from adafruit_debouncer import Debouncer
 from adafruit_pn532.i2c import PN532_I2C
 
 print("[micro] running test.py")
@@ -31,4 +33,30 @@ def test_nfc():
         time.sleep(0.1)
 
 
-test_nfc()
+def test_btn():
+    print("Testing button on A0 (connect button between A0 and GND)...")
+    with digitalio.DigitalInOut(board.A0) as pin:
+        pin.switch_to_input(pull=digitalio.Pull.UP)
+        button = Debouncer(pin, interval=0.02)
+        while True:
+            button.update()
+            if button.fell:
+                print("A0 button pressed")
+            time.sleep(0.01)
+
+
+def test_pot():
+    # SCK has no ADC on the QT Py ESP32-S3; use SDA for the pot wiper.
+    print("Testing potentiometer on SDA (outer terminals to 3V and GND)...")
+    minimum = 65535
+    maximum = 0
+    with analogio.AnalogIn(board.SDA) as pot:
+        while True:
+            raw = pot.value
+            minimum = min(minimum, raw)
+            maximum = max(maximum, raw)
+            print(f"Raw: {raw} | Min: {minimum} | Max: {maximum} | Range: {maximum - minimum}")
+            time.sleep(0.25)
+
+
+test_pot()
