@@ -59,4 +59,4 @@ def test_pot():
             time.sleep(0.25)
 
 
-test_pot()
+test_nfc()

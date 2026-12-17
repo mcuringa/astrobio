@@ -157,3 +157,7 @@ config.toml
 # Persistent mission clock
 svr/data/
 __pycache__
+
+# Local video assets
+/client/src/assets/video/
+/client/src/assets/videos/
