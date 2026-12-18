@@ -229,3 +229,33 @@ Navigation adds a debounced **launch** button between SCK and GND, posting
 The **distance** potentiometer uses SDA for its wiper, with outer terminals on
 3V and GND. Its reading is normalized to 0–100% with 0.75-point hysteresis,
 included as `distance` in `/api/nav` updates, and displayed in Admin telemetry.
+
+### Assign NFC cards to planets
+
+Run the app and open `/planet-db`. Connect only the PN532 reader to the QT Py's
+3V, GND, SDA and SCL edge pins, with the reader set to I²C. Deploy the dedicated
+scanner using the existing Wi-Fi and API server settings in `config.toml`:
+
+```bash
+invoke push --code assign_tags.py
+```
+
+Restart the board, then click **Start assigning** in PlanetDB. Planets appear
+in ascending `planet_id` order, skipping existing assignments by default. Select
+**Include planets that already have tags** to work through all cards again.
+Read the displayed name, find that card, and scan it. The client saves its UID
+through `PATCH /api/planets/:planet_id`; the server atomically updates
+`svr/data/planets.json`. The next planet appears only after a successful save.
+
+A held or repeatedly scanned UID is ignored until a different UID arrives.
+The client rejects tags owned by another planet. Use **Previous** to correct an
+assignment, **Skip** to leave one unchanged, or **Retry save** after a server
+failure. Scans received during a save or while a failed save awaits retry are
+ignored. Reloading and starting again resumes with the remaining unassigned
+planets. Assignment is intended for one open browser workflow at a time.
+
+The scanner posts `{"nfc_scan":{"tag_id":"0417B72B092289"}}` to `/api/events`;
+the existing WebSocket relay delivers it to the client without changing the
+normal planet-selection events. This reads tag UIDs; it does not write to cards.
+
+Run the assignment workflow tests with `cd client && npm run test:tags`.

@@ -10,6 +10,8 @@ export default function Admin() {
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState('')
+  const [launching, setLaunching] = useState(false)
+  const [launchStatus, setLaunchStatus] = useState('')
   const [clock, setClock] = useState(() => new Date())
 
   useEffect(() => {
@@ -39,6 +41,25 @@ export default function Admin() {
     }
   }
 
+  async function handleLaunch() {
+    if (launching) return
+    setLaunching(true)
+    setLaunchStatus('')
+    try {
+      const response = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ engine: 'launch' }),
+      })
+      if (!response.ok) throw new Error('Launch request failed')
+      setLaunchStatus('Launch command sent.')
+    } catch {
+      setLaunchStatus('Unable to send launch command. Check the server and try again.')
+    } finally {
+      setLaunching(false)
+    }
+  }
+
   return (
     <main className="admin">
       <ScreenHeader title="Mission Control" subtitle="Ground operations">
@@ -51,6 +72,15 @@ export default function Admin() {
       </div>
       <div className="admin-panels">
         <MissionClock />
+        <section aria-labelledby="engine-control-heading">
+          <p className="admin-eyebrow">08 / Propulsion control</p>
+          <h2 id="engine-control-heading">Engine</h2>
+          <p>Send the launch command to the open Engine view.</p>
+          <button type="button" disabled={launching} onClick={handleLaunch}>
+            {launching ? 'Sending…' : 'Launch'}
+          </button>
+          <p role="status">{launchStatus}</p>
+        </section>
         <section aria-labelledby="ship-status-heading">
           <p className="admin-eyebrow">05 / Navigation telemetry</p>
           <h2 id="ship-status-heading">Navigation Telemetry</h2>

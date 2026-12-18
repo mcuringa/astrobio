@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './PlanetDB.css'
 import ScreenHeader from '../components/ScreenHeader'
+import TagAssignmentPanel from '../components/TagAssignmentPanel'
 
 interface Planet {
   planet_id: number
   planet_name: string
+  tag_id: string | number
   classification: string
   [key: string]: unknown
 }
@@ -19,6 +21,8 @@ export default function PlanetDB() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [sending, setSending] = useState(false)
+  const [selectionStatus, setSelectionStatus] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -28,7 +32,7 @@ export default function PlanetDB() {
         const data: Planet[] = await response.json()
         if (!Array.isArray(data)) throw new Error('Invalid planet data received.')
         if (controller.signal.aborted) return
-        setPlanets(data)
+        setPlanets([...data].sort((a, b) => a.planet_id - b.planet_id))
         setSelectedId(data[0]?.planet_id ?? null)
         setLoading(false)
       })
@@ -42,6 +46,26 @@ export default function PlanetDB() {
 
   const selected = planets.find(planet => planet.planet_id === selectedId)
 
+  async function selectPlanet(planet: Planet) {
+    if (sending) return
+    setSelectedId(planet.planet_id)
+    setSending(true)
+    setSelectionStatus('Sending planet to Data view…')
+    try {
+      const response = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ new_planet: { tag_id: String(planet.tag_id), show: 'data' } }),
+      })
+      if (!response.ok) throw new Error('Planet selection failed')
+      setSelectionStatus(`${planet.planet_name} sent to Data view.`)
+    } catch {
+      setSelectionStatus('Unable to send planet to Data view. Click the planet to try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
   return (
     <main className="planet-db">
       <ScreenHeader title="PlanetDB" subtitle="Planetary catalogue">
@@ -53,13 +77,16 @@ export default function PlanetDB() {
           <button onClick={() => { setError(''); setLoading(true); setAttempt(value => value + 1) }}>Retry</button>
         </div>
       ) : planets.length === 0 ? <p>No planets found.</p> : (
+        <>
+        <TagAssignmentPanel planets={planets} onSaved={(id, uid) => setPlanets(previous => previous.map(planet => planet.planet_id === id ? { ...planet, tag_id: uid } : planet))} />
+        <p role="status">{selectionStatus}</p>
         <div className="planet-db-layout">
           <aside className="planet-db-sidebar" aria-label="Planet catalogue">
             <h2>Planets <span>({planets.length})</span></h2>
             <ul>
               {planets.map(planet => (
                 <li key={planet.planet_id}>
-                  <button aria-pressed={selectedId === planet.planet_id} onClick={() => setSelectedId(planet.planet_id)}>
+                  <button aria-pressed={selectedId === planet.planet_id} disabled={sending} onClick={() => selectPlanet(planet)}>
                     <span className="planet-db-id">{String(planet.planet_id).padStart(2, '0')}</span>
                     <span>{planet.planet_name}<small>{planet.classification}</small></span>
                   </button>
@@ -84,6 +111,7 @@ export default function PlanetDB() {
             </>}
           </section>
         </div>
+        </>
       )}
     </main>
   )

@@ -28,3 +28,11 @@
   .planet-db-details { padding: 18px; }
   .planet-db-details dl { grid-template-columns: minmax(0, 1fr); }
 }
+
+.tag-assignment { border: 1px solid var(--accent-border); background: var(--accent-bg); border-radius: 10px; padding: 24px; margin-bottom: 28px; }
+.tag-assignment h2 { margin-top: 0; }
+.tag-assignment h3 { font-size: clamp(28px, 5vw, 48px); margin: 12px 0; color: var(--text-h); }
+.tag-assignment label { display: block; margin-bottom: 16px; }
+.tag-assignment-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.planet-db button:disabled { opacity: 0.5; cursor: default; }
+.tag-assignment [role="alert"] { color: var(--text-h); font-weight: 600; }

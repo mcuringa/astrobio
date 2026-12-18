@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { temperatureOption } from '../src/components/planet-data/TemperatureChart'
+import { temperatureOption, temperatureColor } from '../src/components/planet-data/TemperatureChart'
 import { atmosphereOption } from '../src/components/planet-data/AtmosphereChart'
 import { seismicMonthlyOption } from '../src/components/planet-data/SeismicMonthlyChart'
 import { seismicHistoricalOption } from '../src/components/planet-data/SeismicHistoricalChart'
@@ -14,18 +14,41 @@ const earth = planets[0]
 const series = (option: ReturnType<typeof temperatureOption>) => option!.series as { type: string; data: unknown[]; smooth?: boolean; connectNulls?: boolean }[]
 const axis = (option: ReturnType<typeof temperatureOption>, key: 'xAxis' | 'yAxis') => option![key] as { min: number; max: number; data: string[] }
 
-test('all stored temperatures map to 24 min/quartile/median/max boxes without clipping', () => {
+test('monthly medians form vertical bars with a consistent color scale and unclipped values', () => {
   for (const planet of planets) {
     const option = temperatureOption(planet)
     assert.ok(option)
     assert.equal(axis(option, 'xAxis').data.length, 24)
+    assert.equal(series(option)[0].type, 'bar')
     assert.equal(series(option)[0].data.length, 24)
     for (const d of planet.temperature!) {
-      assert.deepEqual(series(option)[0].data[d.month + 24], [d.min, d.q1, d.median, d.q3, d.max])
-      assert.ok(axis(option, 'yAxis').min <= d.min)
-      assert.ok(axis(option, 'yAxis').max >= d.max)
+      const bar = series(option)[0].data[d.month + 24] as { value: number; itemStyle: { color: string } }
+      assert.equal(bar.value, d.median)
+      assert.equal(bar.itemStyle.color, temperatureColor(d.median))
+      assert.ok(axis(option, 'yAxis').min <= d.median)
+      assert.ok(axis(option, 'yAxis').max >= d.median)
     }
+    assert.ok(axis(option, 'yAxis').min <= -40)
+    assert.ok(axis(option, 'yAxis').max >= 40)
   }
+})
+
+test('temperature colors clamp at reference endpoints rather than each planets extremes', () => {
+  assert.equal(temperatureColor(-40), 'rgb(59, 130, 246)')
+  assert.equal(temperatureColor(0), 'rgb(228, 240, 243)')
+  assert.equal(temperatureColor(40), 'rgb(239, 68, 68)')
+  assert.equal(temperatureColor(-250), temperatureColor(-40))
+  assert.equal(temperatureColor(500), temperatureColor(40))
+  assert.notEqual(temperatureColor(-20), temperatureColor(20))
+})
+
+test('missing months stay empty and invalid medians cannot corrupt chart bounds', () => {
+  const observation = { month: -24, min: -5, q1: -2, median: 0, q3: 2, max: 5 }
+  const option = temperatureOption({ ...earth, temperature: [observation, { ...observation, month: -23, median: NaN }] })
+  assert.equal((series(option)[0].data[0] as { value: number }).value, 0)
+  assert.equal(series(option)[0].data[1], null)
+  assert.equal(axis(option, 'yAxis').min, -40)
+  assert.equal(axis(option, 'yAxis').max, 40)
 })
 
 test('atmosphere keeps gas ordering, omits zero, retains trace values and fixes 0–100 range', () => {

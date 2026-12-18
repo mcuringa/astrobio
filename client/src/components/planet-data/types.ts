@@ -20,6 +20,8 @@ export const gases = [
 
 type GasField = typeof gases[number][0]
 export type SurveyPlanet = Planet & Partial<Record<GasField, number | null>> & {
+  z_offset?: number | null
+  y_offset?: number | null
   axial_tilt_deg?: number | null
   orbital_eccentricity?: number | null
   temperature_reference?: string | null

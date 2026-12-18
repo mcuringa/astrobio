@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useServerEvents } from '../services/eventContext'
 import PlanetHeader from '../components/planet-data/PlanetHeader'
 import PlanetMetadata from '../components/planet-data/PlanetMetadata'
+import PlanetNavigation from '../components/planet-data/PlanetNavigation'
 import TemperatureChart from '../components/planet-data/TemperatureChart'
 import AtmosphereChart from '../components/planet-data/AtmosphereChart'
 import SeismicMonthlyChart from '../components/planet-data/SeismicMonthlyChart'
@@ -21,14 +22,17 @@ export default function PlanetData() {
 
   return <main className={`planet-data${planetLeaving ? ' planet-screen-leaving' : ''}`}>
     <PlanetHeader planet={planet} />
-    {planet ? <div className="planet-data-grid" key={tagId ?? planetId}>
+    {planet ? <>
+      <PlanetNavigation planet={planet} />
+      <div className="planet-data-grid" key={tagId ?? planetId}>
       <PlanetMetadata planet={planet} />
       <TemperatureChart planet={planet} />
       <AtmosphereChart planet={planet} />
       <SurfaceCoverage planet={planet} />
       <SeismicMonthlyChart planet={planet} />
       <SeismicHistoricalChart planet={planet} />
-    </div> : <p className="planet-data-state" role={result.status === 'error' ? 'alert' : 'status'}>
+    </div>
+    </> : <p className="planet-data-state" role={result.status === 'error' ? 'alert' : 'status'}>
       {result.status === 'idle' ? 'Awaiting planetary data cartridge.' :
         result.status === 'loading' ? 'Retrieving planetary data.' : 'Planetary data unavailable.'}
     </p>}

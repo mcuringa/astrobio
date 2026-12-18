@@ -67,3 +67,17 @@
   .survey-metadata dt, .survey-metadata dd span { font-size: 16px; }
   .survey-metadata dd { font-size: 26px; }
 }
+
+.temperature-color-scale { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; font-size: 15px; margin-top: 2px; }
+.temperature-color-ramp { width: 140px; height: 10px; background: linear-gradient(to right, rgb(59, 130, 246), rgb(228, 240, 243), rgb(239, 68, 68)); border: 1px solid #304551; }
+
+.planet-data > .survey-navigation { flex: 0 0 auto; padding: 10px 16px; }
+.survey-navigation h2 { font-size: 20px; }
+.survey-navigation dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.survey-navigation dl > div { min-width: 0; }
+.survey-navigation dt { font-size: 16px; color: #b0c5ce; }
+.survey-navigation dd { margin: 4px 0 0; font-size: 26px; line-height: 1.1; color: #eef6f8; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .survey-navigation dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .survey-navigation dd { font-size: 22px; }
+}
