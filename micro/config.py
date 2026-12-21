@@ -10,4 +10,4 @@ class lifx:
     light_id = 'd073d5896ed2'
 
 class addresses:
-    API_SERVER = 'http://192.168.1.25:3000'
+    API_SERVER = 'http://malatesta.local:3000'

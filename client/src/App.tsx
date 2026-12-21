@@ -8,11 +8,13 @@ import ShipStatus from './views/ShipStatus'
 import Engine from './views/Engine'
 import PlanetDB from './views/PlanetDB'
 import ScreenHeader from './components/ScreenHeader'
+import { SpeechProvider, SpeechControls, Speech } from './services/SpeechProvider'
 
 export default function App() {
   return (
     <BrowserRouter>
       <EventProvider>
+      <SpeechProvider>
       <Routes>
         <Route
           path="/"
@@ -20,6 +22,7 @@ export default function App() {
             <main className="screen-selection">
               <ScreenHeader title="Astrobio" subtitle="Mission console" />
               <p>Choose a screen to open.</p>
+              <SpeechControls />
               <nav
                 aria-label="Screen selection"
                 style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginTop: 24 }}
@@ -45,6 +48,7 @@ export default function App() {
                 <Link to="/nav" style={{ padding: '12px 24px', color: 'var(--accent)', border: '1px solid currentColor', borderRadius: 8 }}>
                   Nav Screen
                 </Link>
+                <Link to="/speech" style={{ padding: '12px 24px', color: 'var(--accent)', border: '1px solid currentColor', borderRadius: 8 }}>Speech</Link>
               </nav>
             </main>
           }
@@ -56,8 +60,10 @@ export default function App() {
         <Route path="/ship-status" element={<ShipStatus />} />
         <Route path="/engine" element={<Engine />} />
         <Route path="/nav" element={<NavScreen />} />
+        <Route path="/speech" element={<Speech />} />
         <Route path="*" element={<LockScreen />} />
       </Routes>
+      </SpeechProvider>
       </EventProvider>
     </BrowserRouter>
   )

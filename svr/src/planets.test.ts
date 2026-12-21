@@ -39,10 +39,14 @@ test('planet API lists, validates, and persists tag updates without changing oth
     assert.deepEqual(await response.json(), expected[0]);
     assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), expected);
     assert.deepEqual(await (await fetch(url)).json(), expected);
+    assert.equal((await patch('2', { tag_id: '007B' })).status, 409);
+    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), expected);
     const hexResponse = await patch('1', { tag_id: '0417b72b092289' });
     assert.equal(hexResponse.status, 200);
     assert.equal((await hexResponse.json()).tag_id, '0417B72B092289');
     assert.equal(JSON.parse(readFileSync(file, 'utf8'))[0].tag_id, '0417B72B092289');
+    assert.equal((await patch('2', { tag_id: '000417b72b092289' })).status, 409);
+    assert.equal((await patch('1', { tag_id: '0417B72B092289' })).status, 200);
     assert.equal((await patch('1', { tag_id: 0 })).status, 200);
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));

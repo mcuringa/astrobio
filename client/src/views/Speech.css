@@ -1,0 +1,16 @@
+.speech-console-setting { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 24px 0; font-size: 18px; }
+.speech-console-setting input { width: 20px; height: 20px; }
+.speech-waiting { padding: 28px; }
+.speech-view { position: fixed; inset: 0; box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: clamp(24px, 5vw, 72px); background: #080f17; color: #eef6f8; overflow-y: auto; text-align: center; }
+.speech-view[open] { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 24px; }
+.speech-view::backdrop { background: #080f17; }
+.speech-heading p { margin: 0 0 8px; color: #85cfd5; text-transform: uppercase; letter-spacing: 3px; }
+.speech-heading h1 { margin: 0; font: 600 clamp(28px, 4vw, 56px)/1.1 var(--heading); }
+.speech-animation { height: clamp(64px, 15vh, 160px); width: min(640px, 90%); flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: clamp(3px, 1vw, 10px); }
+.speech-animation span { flex: 1; max-width: 12px; border-radius: 6px; background: #85cfd5; transform: scaleY(.15); opacity: .5; }
+.speech-animation.is-speaking span { animation: speech-pulse .8s ease-in-out infinite alternate; opacity: 1; }
+@keyframes speech-pulse { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+.speech-transcript { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1100px; margin: 0; font-size: clamp(22px, 3vw, 40px); line-height: 1.5; }
+.speech-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.speech-actions button { padding: 12px 24px; font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .speech-animation.is-speaking span { animation: none; transform: scaleY(.7); } }

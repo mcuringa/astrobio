@@ -12,8 +12,16 @@ reader.SAM_configuration()
 requests = util.get_requests()
 events_url = config.addresses.API_SERVER.rstrip("/") + "/api/events"
 
+def post_tag(tag_id):
+    """Send a tag ID to the server."""
+    event = {"nfc_scan": {"tag_id": tag_id}}
+    print(event)
+    with requests.post(events_url, json=event, timeout=5) as response:
+        if not 200 <= response.status_code < 300:
+            print("Event request failed: %s" % response.status_code)
+
 # Send every successful read. The client tracks last_id; removing a card does
-# not reset it. Retry the same event before reading another card.
+# not reset it.
 while True:
     try:
         uid = reader.read_passive_target(timeout=1)
@@ -25,19 +33,8 @@ while True:
         time.sleep(0.1)
         continue
     tag_id = uid.hex().upper()
-    event = {"nfc_scan": {"tag_id": tag_id}}
-    while True:
-        try:
-            with requests.post(events_url, json=event, timeout=5) as response:
-                if not 200 <= response.status_code < 300:
-                    raise RuntimeError("Event request failed: %s" % response.status_code)
-            print("Sent NFC tag:", tag_id)
-            break
-        except Exception as error:
-            print("Event send failed; retrying:", error)
-            time.sleep(2)
-            try:
-                util.connect_wifi()
-            except Exception as reconnect_error:
-                print("Wi-Fi reconnect failed:", reconnect_error)
+    try:
+        post_tag(tag_id)
+    except Exception as error:
+        print("Tag event request failed:", error)
     time.sleep(0.5)

@@ -90,3 +90,13 @@ test('tag lookup preserves hexadecimal identity including leading zeros', () => 
   assert.equal(findPlanetByTag(assigned, '417B72B092289'), assigned[0])
   assert.equal(findPlanetByTag(assigned, '0'), undefined)
 })
+
+test('each assigned NFC ID resolves to its own planet rather than the first catalogue entry', () => {
+  for (const planet of planets) {
+    if (planet.tag_id === 0) continue
+    const uid = typeof planet.tag_id === 'number' ? planet.tag_id.toString(16) : planet.tag_id
+    if (BigInt(`0x${uid}`) === 0n) continue
+    assert.equal(findPlanetByTag(planets, uid.toLowerCase())?.planet_id, planet.planet_id)
+  }
+  assert.equal(findPlanetByTag(planets, 'FFFFFFFFFFFFFFFF'), undefined)
+})

@@ -27,7 +27,7 @@ export default function Admin() {
     setStatus('')
 
     try {
-      const response = await fetch('http://localhost:3000/api/tts', {
+      const response = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text.trim() }),

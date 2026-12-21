@@ -5,7 +5,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { createServer } from "node:http";
 
 import { airAnnouncement, AirSpeech, type AirLevels } from "./air.js";
-import { speak } from "./speech.js";
+import { createSpeech, speechDirectory } from "./speech.js";
 import { fileURLToPath } from "node:url";
 import { ShipSystems } from "./ship-status.js";
 import { MissionClock } from "./clock.js";
@@ -21,6 +21,16 @@ app.use('/api/planets', planetsRouter(fileURLToPath(new URL('../data/planets.jso
 
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
+const queueSpeech = createSpeech(speechDirectory, event => {
+  const message = JSON.stringify(event);
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) client.send(message);
+  }
+});
+function speak(text: string) {
+  void queueSpeech(text).catch(error => console.error('Unable to generate speech:', error));
+}
+app.use('/api/speech', express.static(speechDirectory, { index: false, fallthrough: false }));
 const clientDist = path.resolve("../client/dist");
 
 
@@ -171,14 +181,19 @@ wss.on("connection", (socket) => {
   }));
 });
 
-// Play speech through the server's default audio output.
-app.post("/api/tts", (req, res) => {
+// Generate speech and publish its text and audio URL to connected consoles.
+app.post("/api/tts", async (req, res) => {
   if (typeof req.body?.text !== 'string' || req.body.text.trim() === '') {
     res.status(400).json({ error: 'text must be a nonempty string' });
     return;
   }
-  speak(req.body.text);
-  res.json({ ok: true });
+  try {
+    await queueSpeech(req.body.text);
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Unable to generate speech:', error);
+    res.status(500).json({ error: 'Unable to generate speech audio' });
+  }
 });
 
 

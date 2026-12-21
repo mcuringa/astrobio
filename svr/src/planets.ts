@@ -7,6 +7,11 @@ interface Planet {
   [key: string]: unknown;
 }
 
+function tagValue(tag: string | number): bigint | null {
+  if (typeof tag === 'number') return Number.isSafeInteger(tag) && tag > 0 ? BigInt(tag) : null;
+  return /^(?:[\da-f]{2})+$/i.test(tag) && BigInt(`0x${tag}`) > 0n ? BigInt(`0x${tag}`) : null;
+}
+
 export function planetsRouter(dataFile: string): Router {
   const router = Router();
   const readPlanets = (): Planet[] => JSON.parse(readFileSync(dataFile, 'utf8'));
@@ -32,6 +37,13 @@ export function planetsRouter(dataFile: string): Router {
     const planet = planets.find(item => item.planet_id === planetId);
     if (!planet) {
       res.status(404).json({ error: 'Planet not found' });
+      return;
+    }
+
+    const value = tagValue(tagId);
+    const owner = value === null ? undefined : planets.find(item => item.planet_id !== planetId && tagValue(item.tag_id) === value);
+    if (owner) {
+      res.status(409).json({ error: `Tag already belongs to ${owner.planet_name}. Scan a different card.` });
       return;
     }
 

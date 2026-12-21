@@ -209,6 +209,33 @@ degraded” after the levels. Repeated updates within the same state do not repe
 the transition phrase.
 
 
+### Main console speech
+
+On the main console laptop or tablet, open `/speech` (or the screen selector)
+and enable **Main console — play speech on this device**. The setting lasts for
+that browser tab's session. Open a mission screen such as `/ship-status`;
+incoming speech appears as a full-screen transmission with the text and animated
+bars while audio plays. Announcements queue in order. The underlying screen stays
+mounted and becomes visible again when the queue finishes. Admin, PlanetDB, and
+Engine remain dedicated displays and do not play speech.
+
+If autoplay is blocked, tap **Enable audio** on the transmission. Audio errors
+offer **Retry audio** or **Skip transmission**. Disabling console speech or moving
+to a dedicated display stops playback and clears the queue. Enable it only in the
+main console tab to avoid hearing announcements from multiple devices.
+
+Piper and the voice model remain on the server; speech no longer plays through
+the server's speakers. Admin's **Speak Text** sends `POST /api/tts` with
+`{"text":"Life support online."}`. After generating a WAV, the server sends:
+
+```json
+{"type":"speech","id":"<uuid>","text":"Life support online.","audio_url":"/api/speech/<uuid>.wav"}
+```
+
+The browser downloads audio from the same server. Air announcements use the same
+flow. WAVs are stored in `svr/data/speech/`; files older than one hour are removed
+when generating the next announcement. Reconnecting does not replay old speech.
+
 ### Engine audio display
 
 Open `/engine` to loop rumble until `{"engine":"launch"}` is received via
@@ -231,6 +258,18 @@ The **distance** potentiometer uses SDA for its wiper, with outer terminals on
 included as `distance` in `/api/nav` updates, and displayed in Admin telemetry.
 
 ### Assign NFC cards to planets
+
+Open `/planet-data` to browse and assign cards directly. It starts at the first
+entry in `svr/data/planets.json`; **Previous** and **Next** wrap through the list.
+Normal planet-reader events open `/planet-data?tag_id=<uid>` instead, which
+shows the matching planet read-only. An unknown UID shows an unavailable-data
+message rather than defaulting to the first planet.
+The name, image, and measurements are read-only. A red page border and a
+**No NFC tag** label identify an unassigned planet. Scanning its card saves the
+UID and advances only after the server confirms the save. For an already tagged
+planet, a scan enables **Assign new ID** for explicit replacement. Navigating
+discards a pending scan. Duplicate tags are rejected, repeated reads of a held
+card are ignored, and failed saves stay on the current planet with **Retry save**.
 
 Run the app and open `/planet-db`. Connect only the PN532 reader to the QT Py's
 3V, GND, SDA and SCL edge pins, with the reader set to I²C. Deploy the dedicated

@@ -25,6 +25,15 @@
 .planet-data .screen-header-subtitle { font-size: 20px; text-transform: none; letter-spacing: 1px; }
 .planet-data .screen-header-logo { width: 72px; height: 72px; }
 
+.planet-data-untagged { box-shadow: inset 0 0 0 4px #ef5350; }
+.planet-tag-controls { flex: 0 0 auto; }
+.planet-tag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.planet-tag-actions button { padding: 6px 12px; font: inherit; }
+.planet-tag-actions [aria-pressed='true'] { background: #304551; border-color: #b0c5ce; color: #eef6f8; }
+.planet-tag-controls p { margin: 6px 0 0; font-size: 16px; }
+.planet-tag-controls p:empty { display: none; }
+.planet-tag-controls [role='alert'], .planet-data-untagged .planet-tag-actions strong { color: #ff8a80; }
+
 .planet-data-grid {
   flex: 1;
   min-height: 0;

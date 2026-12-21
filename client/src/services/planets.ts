@@ -2,6 +2,7 @@ export interface Planet {
   planet_id: number
   tag_id: string | number
   planet_name: string
+  PlanetImage?: string | null
   classification: string
   surface_temp: string
   atmo1: string

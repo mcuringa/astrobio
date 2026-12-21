@@ -161,3 +161,6 @@ __pycache__
 # Local video assets
 /client/src/assets/video/
 /client/src/assets/videos/
+
+*.mp4
+.~*

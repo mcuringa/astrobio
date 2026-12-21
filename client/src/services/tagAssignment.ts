@@ -4,7 +4,7 @@ export interface TagPlanet {
   tag_id: string | number
 }
 
-function tagValue(tag: string | number): bigint | null {
+export function tagValue(tag: string | number): bigint | null {
   if (typeof tag === 'number') return Number.isSafeInteger(tag) && tag > 0 ? BigInt(tag) : null
   return /^(?:[\da-f]{2})+$/i.test(tag) && BigInt(`0x${tag}`) > 0n ? BigInt(`0x${tag}`) : null
 }
