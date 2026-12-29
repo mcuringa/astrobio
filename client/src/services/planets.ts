@@ -9,8 +9,8 @@ export interface Planet {
   volcanism: string
   habitability: string
   habitability_note: string
-  distance: string
-  transit: string
+  distance_ly: number | null
+  transit_sec: number | null
   surface_pressure_kpa: number
   surface_gravity_g: number
   rotation_period_hours: number

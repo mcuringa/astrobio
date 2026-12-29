@@ -154,8 +154,9 @@ temp
 tmp
 config.toml
 
-# Persistent mission clock
-svr/data/
+# Generated catalogue and local runtime data
+svr/data/*
+!svr/data/planets.csv
 __pycache__
 
 # Local video assets

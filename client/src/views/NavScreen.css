@@ -26,6 +26,7 @@
   display: grid;
   grid-auto-rows: 1fr;
   flex: 1;
+  container-type: size;
   margin: 1.8vh 0 0;
 }
 .nav-screen .survey-navigation dl > div {
@@ -35,14 +36,14 @@
   border-top: 1px solid #304551;
 }
 .nav-screen .survey-navigation dt {
-  font-size: 1.65vw;
+  font-size: min(1.65vw, 5.5cqh);
   text-transform: uppercase;
   letter-spacing: .08em;
   font-weight: 600;
 }
 .nav-screen .survey-navigation dd {
-  margin: 4px 0 0;
-  font-size: 4.4vw;
+  margin: min(4px, 1cqh) 0 0;
+  font-size: min(4.4vw, 13.5cqh);
   line-height: 1.1;
   color: #eef6f8;
   font-variant-numeric: tabular-nums;

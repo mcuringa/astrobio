@@ -80,7 +80,19 @@ invoke get-voices
 This creates `svr/voices` if needed and downloads the `en_GB-alba-medium` model
 and its configuration. Internet access is required for the download.
 
-### 6. Run the app
+### 6. Generate the planet catalogue
+
+Run `invoke planets` on first setup and after editing `svr/data/planets.csv`.
+It builds the local `svr/data/planets.json` in CSV order. Keep each
+`planet_id` stable so saved NFC assignments stay with the right planet.
+A CSV `tag_id` of `0` keeps a previously scanned UID or leaves the planet
+unassigned if it has none.
+
+Open `/nav?planet_id=7` to preview Paleaptum-2 without a card. The Nav screen
+shows `distance_ly` in light years and `transit_sec` in seconds. The CSV uses
+an average speed of 0.05 LY/s, so 1.8 LY takes 36 seconds.
+
+### 7. Run the app
 
 From the project root with the virtual environment active:
 

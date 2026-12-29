@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import PlanetNavigation from '../src/components/planet-data/PlanetNavigation'
 import { temperatureOption, temperatureColor } from '../src/components/planet-data/TemperatureChart'
 import { atmosphereOption } from '../src/components/planet-data/AtmosphereChart'
 import { seismicMonthlyOption } from '../src/components/planet-data/SeismicMonthlyChart'
@@ -9,10 +12,22 @@ import { gases, type SurveyPlanet } from '../src/components/planet-data/types'
 import { findPlanetByTag } from '../src/services/planets'
 
 const planets: SurveyPlanet[] = JSON.parse(readFileSync(new URL('../../svr/data/planets.json', import.meta.url), 'utf8'))
-const earth = planets[0]
+const earth = planets.find(planet => planet.planet_name === 'Earth')!
 // Builders return ECharts unions; these assertions inspect concrete chart contracts.
 const series = (option: ReturnType<typeof temperatureOption>) => option!.series as { type: string; data: unknown[]; smooth?: boolean; connectNulls?: boolean }[]
 const axis = (option: ReturnType<typeof temperatureOption>, key: 'xAxis' | 'yAxis') => option![key] as { min: number; max: number; data: string[] }
+
+test('navigation shows light years and seconds, including zero and missing values', () => {
+  const render = (distance_ly: number | null, transit_sec: number | null) =>
+    renderToStaticMarkup(createElement(PlanetNavigation, { planet: { ...earth, distance_ly, transit_sec } }))
+  const nearby = render(1.8, 36)
+  assert.ok(nearby.includes('1.8 LY'))
+  assert.ok(nearby.includes('36 s'))
+  const origin = render(0, 0)
+  assert.ok(origin.includes('0 LY'))
+  assert.ok(origin.includes('0 s'))
+  assert.equal(render(null, null).match(/Data unavailable\./g)?.length, 2)
+})
 
 test('monthly medians form vertical bars with a consistent color scale and unclipped values', () => {
   for (const planet of planets) {

@@ -87,10 +87,9 @@ def run_all(c):
 
 @task
 def planets(c):
-    generate_planets(
-        "data/planets.csv",
-        "svr/data/planets.json"
-    )
+    """Generate the local planet catalogue from the survey CSV."""
+    data = Path(__file__).resolve().parent / "svr" / "data"
+    generate_planets(data / "planets.csv", data / "planets.json")
 
 
 def get_config() -> dict:

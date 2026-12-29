@@ -49,10 +49,17 @@ def seismic(row, rng):
 
 
 def parse_value(key, value):
+    if key == 'planet_id':
+        return int(value)
     if key == 'tag_id':
-        return 0
+        # NFC UIDs are hexadecimal byte strings, including any leading zeroes.
+        return value.strip().upper() if value.strip() not in ('', '0') else 0
     if not value.strip():
         return None
+    if key == 'distance_ly':
+        return float(value)
+    if key == 'transit_sec':
+        return int(value)
     try:
         return int(value)
     except ValueError:
@@ -62,11 +69,9 @@ def parse_value(key, value):
             return value
 
 
-def planet(row, planet_id):
+def planet(row):
     temp_seed, quake_seed = np.random.SeedSequence(int(row['simulation_seed'])).spawn(2)
-    data = {'planet_id': planet_id, 'tag_id': 0}
-    data.update({key: parse_value(key, value) for key, value in row.items()
-                 if key not in ('planet_id', 'tag_id')})
+    data = {key: parse_value(key, value) for key, value in row.items()}
     data['temperature'] = temperatures(row, np.random.default_rng(temp_seed))
     quakes = seismic(row, np.random.default_rng(quake_seed))
     data['seismic_monthly'] = quakes['monthly'] if quakes is not None else None
@@ -91,8 +96,18 @@ def format_planets(planets):
 def generate_planets(source, output):
     source, output = Path(source), Path(output)
     with source.open(encoding='utf-8-sig', newline='') as f:
-        planets = [planet(row, planet_id)
-                   for planet_id, row in enumerate(csv.DictReader(f), start=1)]
+        planets = [planet(row) for row in csv.DictReader(f)]
+    ids = [p['planet_id'] for p in planets]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Duplicate planet_id in catalogue')
+
+    # The scanner saves assignments in the local JSON. CSV rows can move.
+    if output.is_file():
+        previous = json.loads(output.read_text(encoding='utf-8'))
+        tags = {p['planet_id']: p['tag_id'] for p in previous}
+        for p in planets:
+            if p['tag_id'] == 0:
+                p['tag_id'] = tags.get(p['planet_id'], 0)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(format_planets(planets), encoding='utf-8')
     print(f'Generated {len(planets)} planets: {output}')
