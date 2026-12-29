@@ -10,15 +10,21 @@ import ssl
 
 def scan_networks():
     print("Scanning for networks...")
-    for network in wifi.radio.start_scanning_networks():
-        if network.ssid == config.wifi.ssid:
+    networks = wifi.radio.start_scanning_networks()
+    found = False
+    try:
+        for network in networks:
+            found = True
             print(
-                network.ssid,
+                network.ssid or "<hidden>",
                 "RSSI:", network.rssi,
                 "channel:", network.channel
             )
+    finally:
+        wifi.radio.stop_scanning_networks()
 
-    wifi.radio.stop_scanning_networks()
+    if not found:
+        print("No networks found.")
 
 
 def connect_wifi(timeout=30):

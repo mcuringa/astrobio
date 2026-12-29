@@ -3,6 +3,7 @@ import time
 import analogio
 import board
 import digitalio
+import util
 from adafruit_debouncer import Debouncer
 from adafruit_pn532.i2c import PN532_I2C
 
@@ -59,4 +60,14 @@ def test_pot():
             time.sleep(0.25)
 
 
-test_pot()
+def test_wifi():
+    import util
+    print("Testing Wi-Fi...")
+    util.scan_networks()
+    # util.connect_wifi()
+    # session = util.get_requests()
+    # response = session.get("https://api.github.com")
+    # print("GitHub API response:", response.status_code)
+
+
+test_wifi()
