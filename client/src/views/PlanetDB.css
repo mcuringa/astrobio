@@ -20,6 +20,8 @@
 .planet-db-details dl > div { padding: 12px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 .planet-db-details dt { font-size: 12px; text-transform: capitalize; }
 .planet-db-details dd { margin: 4px 0 0; color: var(--text-h); }
+.planet-db-details summary { cursor: pointer; color: var(--accent); }
+.planet-db-details pre { overflow: auto; max-height: 320px; font: 14px/1.6 var(--mono); }
 @media (max-width: 760px) {
   .planet-db { padding: 20px 16px; }
   .planet-db-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }

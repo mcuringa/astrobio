@@ -12,8 +12,20 @@ interface Planet {
   [key: string]: unknown
 }
 
-const excludedFields = new Set(['temperature', 'seismic_monthly', 'seismic_events'])
 const fieldLabel = (key: string) => key.replaceAll('_', ' ')
+
+function PlanetField({ value }: { value: unknown }) {
+  const [open, setOpen] = useState(false)
+  if (value == null) return '—'
+  if (!Array.isArray(value)) return String(value)
+  if (value.length === 0) return '0 records'
+
+  // A planet can have thousands of seismic events. Format them only on demand.
+  return <details onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{value.length.toLocaleString('en-US')} {value.length === 1 ? 'record' : 'records'}</summary>
+    {open && <pre>{value.map(record => JSON.stringify(record)).join('\n')}</pre>}
+  </details>
+}
 
 export default function PlanetDB() {
   const [planets, setPlanets] = useState<Planet[]>([])
@@ -98,15 +110,13 @@ export default function PlanetDB() {
             {selected && <>
               <p className="planet-db-eyebrow">{selected.classification} · Read only</p>
               <h2 id="planet-db-name">{selected.planet_name}</h2>
-              <dl>
-                {Object.entries(selected)
-                  .filter(([key, value]) => !excludedFields.has(key) && !Array.isArray(value))
-                  .map(([key, value]) => (
-                    <div key={key}>
-                      <dt>{fieldLabel(key)}</dt>
-                      <dd>{value === null || value === undefined ? '—' : String(value)}</dd>
-                    </div>
-                  ))}
+              <dl key={selected.planet_id}>
+                {Object.entries(selected).map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{fieldLabel(key)}</dt>
+                    <dd><PlanetField value={value} /></dd>
+                  </div>
+                ))}
               </dl>
             </>}
           </section>

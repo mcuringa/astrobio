@@ -1,6 +1,6 @@
-#root:has(.planet-data) { width: 100%; max-width: none; height: 100svh; min-height: 0; border: 0; }
+#root:has(.planet-data, .nav-screen) { width: 100%; max-width: none; height: 100svh; min-height: 0; border: 0; }
 
-.planet-data {
+.planet-data, .nav-screen {
   --text-h: #eef6f8;
   --header-border: #304551;
   box-sizing: border-box;
@@ -19,10 +19,10 @@
   color-scheme: dark;
 }
 
-.planet-data .screen-header { flex: 0 0 88px; box-sizing: border-box; padding-bottom: 12px; margin: 0; }
-.planet-data .screen-header-brand { flex: 1; }
-.planet-data .screen-header-title { font-size: 46px; line-height: 1.05; }
-.planet-data .screen-header-logo { width: 72px; height: 72px; }
+:is(.planet-data, .nav-screen) .screen-header { flex: 0 0 88px; box-sizing: border-box; padding-bottom: 12px; margin: 0; }
+:is(.planet-data, .nav-screen) .screen-header-brand { flex: 1; }
+:is(.planet-data, .nav-screen) .screen-header-title { font-size: 46px; line-height: 1.05; }
+:is(.planet-data, .nav-screen) .screen-header-logo { width: 72px; height: 72px; }
 
 .planet-data-untagged { box-shadow: inset 0 0 0 4px #ef5350; }
 .planet-tag-controls { flex: 0 0 auto; }
@@ -38,7 +38,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.36fr) minmax(0, 1fr);
   grid-template-areas: 'metadata temperature temperature' 'metadata atmosphere coverage' 'recent recent history';
   gap: 14px;
 }
@@ -57,10 +57,23 @@
 }
 .survey-temperature { grid-area: temperature; }
 .survey-atmosphere { grid-area: atmosphere; overflow-y: auto; }
-.survey-atmosphere .survey-chart { min-height: 370px; flex-shrink: 0; }
+.survey-atmosphere .survey-chart { min-height: 300px; flex-shrink: 0; }
 .survey-coverage { grid-area: coverage; }
 .survey-recent { grid-area: recent; }
 .survey-history { grid-area: history; }
+/* Keep the chart keys beside their headings so all three rows fit the player display. */
+:is(.survey-temperature, .survey-recent, .survey-history) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+:is(.survey-temperature, .survey-recent, .survey-history) .survey-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+}
+.survey-chart, .survey-measurement-state { grid-column: 1 / -1; }
 .metadata-key {
   display: flex;
   align-items: center;
@@ -116,17 +129,6 @@
 
 .temperature-color-scale { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; font-size: 15px; margin-top: 2px; }
 .temperature-color-ramp { width: 140px; height: 10px; background: linear-gradient(to right, rgb(59, 130, 246), rgb(228, 240, 243), rgb(239, 68, 68)); border: 1px solid #304551; }
-
-.planet-data > .survey-navigation { flex: 0 0 auto; padding: 10px 16px; }
-.survey-navigation h2 { font-size: 20px; }
-.survey-navigation dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.survey-navigation dl > div { min-width: 0; }
-.survey-navigation dt { font-size: 16px; color: #b0c5ce; }
-.survey-navigation dd { margin: 4px 0 0; font-size: 26px; line-height: 1.1; color: #eef6f8; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-@media (max-width: 760px) {
-  .survey-navigation dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .survey-navigation dd { font-size: 22px; }
-}
 
 .survey-coverage { overflow: auto; }
 .surface-coverage-layout { display: grid; grid-template-columns: minmax(120px, 1fr) max-content; align-items: center; gap: 16px; flex: 1; min-height: 240px; padding-bottom: 10px; }

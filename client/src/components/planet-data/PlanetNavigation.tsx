@@ -8,10 +8,9 @@ function offset(value: number | null | undefined): string {
 export default function PlanetNavigation({ planet }: { planet: SurveyPlanet }) {
   return <ChartPanel title="Navigation Data" className="survey-navigation">
     <dl>
-      <div><dt>Z-offset</dt><dd>{offset(planet.z_offset)}</dd></div>
-      <div><dt>Y-offset</dt><dd>{offset(planet.y_offset)}</dd></div>
-      <div><dt>X-distance</dt><dd>{planet.distance || 'Data unavailable.'}</dd></div>
-      <div><dt>Time to destination</dt><dd>{planet.transit || 'Data unavailable.'}</dd></div>
+      <div className="nav-x"><dt>X-distance</dt><dd>{planet.distance || 'Data unavailable.'}</dd></div>
+      <div className="nav-y"><dt>Y-offset</dt><dd>{offset(planet.y_offset)}</dd></div>
+      <div className="nav-z"><dt>Z-offset</dt><dd>{offset(planet.z_offset)}</dd></div>
     </dl>
   </ChartPanel>
 }

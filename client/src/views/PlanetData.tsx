@@ -2,7 +2,6 @@ import { useServerEvents } from '../services/eventContext'
 import { useSearchParams } from 'react-router-dom'
 import PlanetHeader from '../components/planet-data/PlanetHeader'
 import PlanetMetadata from '../components/planet-data/PlanetMetadata'
-import PlanetNavigation from '../components/planet-data/PlanetNavigation'
 import TemperatureChart from '../components/planet-data/TemperatureChart'
 import AtmosphereChart from '../components/planet-data/AtmosphereChart'
 import SeismicMonthlyChart from '../components/planet-data/SeismicMonthlyChart'
@@ -24,17 +23,14 @@ export default function PlanetData() {
 }
 
 function PlanetSurvey({ planet, gauges }: { planet: SurveyPlanet; gauges: PlanetGauges }) {
-  return <>
-    <PlanetNavigation planet={planet} />
-    <div className="planet-data-grid" key={planet.planet_id}>
-      <PlanetMetadata planet={planet} gauges={gauges} />
-      <TemperatureChart planet={planet} />
-      <AtmosphereChart planet={planet} />
-      <SurfaceCoverage planet={planet} />
-      <SeismicMonthlyChart planet={planet} />
-      <SeismicHistoricalChart planet={planet} />
-    </div>
-  </>
+  return <div className="planet-data-grid" key={planet.planet_id}>
+    <PlanetMetadata planet={planet} gauges={gauges} />
+    <TemperatureChart planet={planet} />
+    <AtmosphereChart planet={planet} />
+    <SurfaceCoverage planet={planet} />
+    <SeismicMonthlyChart planet={planet} />
+    <SeismicHistoricalChart planet={planet} />
+  </div>
 }
 
 function ScannedPlanetData({ tagId, planetId }: { tagId: string | null; planetId: string | null }) {

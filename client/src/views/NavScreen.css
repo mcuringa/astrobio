@@ -1,0 +1,103 @@
+.nav-screen .nav-x { color: #70e8ab; }
+.nav-screen .nav-y { color: #60d8ff; }
+.nav-screen .nav-z { color: #ff7687; }
+
+.nav-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 23vw 1fr;
+  gap: inherit;
+}
+.nav-screen .survey-navigation,
+.nav-instruments {
+  padding: 1.8vw;
+  border: 1px solid #304551;
+  background-color: #0d1822;
+}
+.nav-layout h2 {
+  margin: 0;
+  font-size: 2vw;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #eef6f8;
+}
+.nav-screen .survey-navigation dl {
+  display: grid;
+  grid-auto-rows: 1fr;
+  flex: 1;
+  margin: 1.8vh 0 0;
+}
+.nav-screen .survey-navigation dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid #304551;
+}
+.nav-screen .survey-navigation dt {
+  font-size: 1.65vw;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 600;
+}
+.nav-screen .survey-navigation dd {
+  margin: 4px 0 0;
+  font-size: 4.4vw;
+  line-height: 1.1;
+  color: #eef6f8;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.nav-message {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  font-size: 2vw;
+}
+.nav-instruments {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background-image: radial-gradient(ellipse at center, #102a3b, #09141f 75%);
+}
+.nav-instruments h2 { position: relative; z-index: 1; }
+.nav-axes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.nav-axes image { filter: drop-shadow(0 0 9px #5acbff40); }
+.nav-axes text { paint-order: stroke; stroke: #09141f; stroke-width: 5px; stroke-linejoin: round; }
+.nav-axis-label { font-size: 28px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; fill: currentColor; }
+.nav-axis-value { font-size: 53px; font-weight: 600; fill: #eef6f8; }
+
+.nav-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  padding: .4em;
+  background: #261d0c;
+  color: #ffc458;
+  border: 1px solid #a3712c;
+  font-size: 2.4vw;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  line-height: 1.15;
+}
+.nav-warning svg { width: .92em; height: .92em; }
+.nav-warning::before, .nav-warning::after {
+  content: '';
+  height: 1em;
+  flex: 1;
+  margin-inline: .3em;
+  background: repeating-linear-gradient(-60deg, #ffc4585c 0 .24em, transparent .24em .5em);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+.nav-warning::after { transform: scaleX(-1); }
