@@ -5,7 +5,7 @@ import { temperatureOption, temperatureColor } from '../src/components/planet-da
 import { atmosphereOption } from '../src/components/planet-data/AtmosphereChart'
 import { seismicMonthlyOption } from '../src/components/planet-data/SeismicMonthlyChart'
 import { seismicHistoricalOption } from '../src/components/planet-data/SeismicHistoricalChart'
-import { type SurveyPlanet } from '../src/components/planet-data/types'
+import { gases, type SurveyPlanet } from '../src/components/planet-data/types'
 import { findPlanetByTag } from '../src/services/planets'
 
 const planets: SurveyPlanet[] = JSON.parse(readFileSync(new URL('../../svr/data/planets.json', import.meta.url), 'utf8'))
@@ -18,11 +18,11 @@ test('monthly medians form vertical bars with a consistent color scale and uncli
   for (const planet of planets) {
     const option = temperatureOption(planet)
     assert.ok(option)
-    assert.equal(axis(option, 'xAxis').data.length, 24)
+    assert.equal(axis(option, 'xAxis').data.length, 12)
     assert.equal(series(option)[0].type, 'bar')
-    assert.equal(series(option)[0].data.length, 24)
-    for (const d of planet.temperature!) {
-      const bar = series(option)[0].data[d.month + 24] as { value: number; itemStyle: { color: string } }
+    assert.equal(series(option)[0].data.length, 12)
+    for (const d of planet.temperature!.filter(d => d.month >= -12)) {
+      const bar = series(option)[0].data[d.month + 12] as { value: number; itemStyle: { color: string } }
       assert.equal(bar.value, d.median)
       assert.equal(bar.itemStyle.color, temperatureColor(d.median))
       assert.ok(axis(option, 'yAxis').min <= d.median)
@@ -43,20 +43,36 @@ test('temperature colors clamp at reference endpoints rather than each planets e
 })
 
 test('missing months stay empty and invalid medians cannot corrupt chart bounds', () => {
-  const observation = { month: -24, min: -5, q1: -2, median: 0, q3: 2, max: 5 }
-  const option = temperatureOption({ ...earth, temperature: [observation, { ...observation, month: -23, median: NaN }] })
+  const observation = { month: -12, min: -5, q1: -2, median: 0, q3: 2, max: 5 }
+  const option = temperatureOption({ ...earth, temperature: [observation, { ...observation, month: -11, median: NaN }] })
   assert.equal((series(option)[0].data[0] as { value: number }).value, 0)
   assert.equal(series(option)[0].data[1], null)
   assert.equal(axis(option, 'yAxis').min, -40)
   assert.equal(axis(option, 'yAxis').max, 40)
 })
 
-test('atmosphere keeps gas ordering, omits zero, retains trace values and fixes 0–100 range', () => {
+test('atmosphere shows all 12 gases including zeros with stable unique colors', () => {
   const option = atmosphereOption({ ...earth, atmo_N2_pct: 0, atmo_O2_pct: 0.04, atmo_Ar_pct: 0, atmo_CO2_pct: 99.96 })!
-  assert.deepEqual(axis(option, 'yAxis').data.slice(0, 2), ['O₂', 'CO₂'])
+  assert.deepEqual(axis(option, 'yAxis').data, gases.map(([, label]) => label))
   assert.equal(axis(option, 'xAxis').min, 0)
   assert.equal(axis(option, 'xAxis').max, 100)
-  assert.equal(series(option)[0].data[0], 0.04)
+  const bars = series(option)[0].data as { value: number; itemStyle: { color: string } }[]
+  assert.equal(bars.length, 12)
+  assert.equal(bars[0].value, 0)
+  assert.equal(bars[1].value, 0.04)
+  assert.equal(new Set(bars.map(bar => bar.itemStyle.color)).size, 12)
+  const airless = { ...earth, ...Object.fromEntries(gases.map(([field]) => [field, 0])), surface_pressure_kpa: 0 }
+  const emptyBars = series(atmosphereOption(airless))[0].data as typeof bars
+  assert.ok(emptyBars.every(bar => bar.value === 0))
+  assert.deepEqual(emptyBars.map(bar => bar.itemStyle.color), bars.map(bar => bar.itemStyle.color))
+})
+
+test('temperature excludes older months from bars and bounds', () => {
+  const observation = { month: -1, min: 0, q1: 0, median: 10, q3: 10, max: 10 }
+  const option = temperatureOption({ ...earth, temperature: [observation, { ...observation, month: -13, median: 1000 }] })
+  assert.deepEqual(axis(option, 'xAxis').data, Array.from({ length: 12 }, (_, i) => String(i - 12)))
+  assert.equal(axis(option, 'yAxis').max, 40)
+  assert.equal(temperatureOption({ ...earth, temperature: [{ ...observation, month: -13 }] }), null)
 })
 
 test('missing arrays do not fabricate observations; empty history and zero counts are legitimate', () => {

@@ -55,7 +55,7 @@ export default function PlanetDB() {
       const response = await fetch('/api/events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ new_planet: { tag_id: String(planet.tag_id), show: 'data' } }),
+        body: JSON.stringify({ new_planet: { planet_id: planet.planet_id, show: 'data' } }),
       })
       if (!response.ok) throw new Error('Planet selection failed')
       setSelectionStatus(`${planet.planet_name} sent to Data view.`)

@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import * as echarts from 'echarts/core'
 import { BarChart, BoxplotChart, LineChart, ScatterChart } from 'echarts/charts'
-import { GridComponent } from 'echarts/components'
+import { GridComponent, MarkLineComponent, VisualMapComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 import { chartTheme } from './chartTheme'
 
-echarts.use([BarChart, BoxplotChart, LineChart, ScatterChart, GridComponent, CanvasRenderer])
+echarts.use([BarChart, BoxplotChart, LineChart, ScatterChart, GridComponent, MarkLineComponent, VisualMapComponent, CanvasRenderer])
 const canvasOptions = { renderer: 'canvas' as const }
 const chartStyle = { height: '100%', width: '100%' }
 

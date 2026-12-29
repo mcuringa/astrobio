@@ -1,3 +1,4 @@
+import type { SurfaceMeasurements } from './surfaceCoverage'
 import type { Planet } from '../../services/planets'
 
 export interface TemperatureObservation {
@@ -19,7 +20,7 @@ export const gases = [
 ] as const
 
 type GasField = typeof gases[number][0]
-export type SurveyPlanet = Planet & Partial<Record<GasField, number | null>> & {
+export type SurveyPlanet = Planet & SurfaceMeasurements & Partial<Record<GasField, number | null>> & {
   z_offset?: number | null
   y_offset?: number | null
   axial_tilt_deg?: number | null

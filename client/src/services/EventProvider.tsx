@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { listenForPlanetEvents } from './events'
+import { listenForPlanetEvents, planetSelectionQuery } from './events'
 import { EventContext, type CurrentPlanet, type EventEntry, type ShipStatus } from './eventContext'
 import './PlanetTransition.css'
 import { isAirLevels, type AirLevels } from './air'
@@ -40,11 +40,13 @@ export function EventProvider({ children }: { children: ReactNode }) {
       clearTimeout(removalTimer.current)
       removalTimer.current = undefined
       setLeavingScreen(null)
-      setCurrentPlanet({ tag_id: event.tag_id, show })
+      setCurrentPlanet(event.planet_id !== undefined
+        ? { planet_id: event.planet_id, show }
+        : { tag_id: event.tag_id, show })
       if (pathname.current === '/engine' || pathname.current === '/planet-db' || pathname.current === '/admin' || pathname.current.startsWith('/admin/')) return
       const screen = show === 'data' ? '/planet-data' : '/nav'
       console.info(`[planets] Received ${show} selection; opening ${screen}`)
-      navigateTo(`${screen}?tag_id=${encodeURIComponent(event.tag_id)}`)
+      navigateTo(`${screen}?${planetSelectionQuery(event)}`)
     }, (payload) => {
       for (const listener of listeners.current) listener(payload)
       if (typeof payload === 'object' && payload !== null) {

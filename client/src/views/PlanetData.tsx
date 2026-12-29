@@ -10,6 +10,7 @@ import SeismicHistoricalChart from '../components/planet-data/SeismicHistoricalC
 import SurfaceCoverage from '../components/planet-data/SurfaceCoverage'
 import usePlanetAssignment from '../components/planet-data/usePlanetAssignment'
 import usePlanetData from '../components/planet-data/usePlanetData'
+import { planetGauges, type PlanetGauges } from '../components/planet-data/planetGauges'
 import type { SurveyPlanet } from '../components/planet-data/types'
 import './PlanetData.css'
 
@@ -22,11 +23,11 @@ export default function PlanetData() {
     : <PlanetAssignmentView />
 }
 
-function PlanetSurvey({ planet }: { planet: SurveyPlanet }) {
+function PlanetSurvey({ planet, gauges }: { planet: SurveyPlanet; gauges: PlanetGauges }) {
   return <>
     <PlanetNavigation planet={planet} />
     <div className="planet-data-grid" key={planet.planet_id}>
-      <PlanetMetadata planet={planet} />
+      <PlanetMetadata planet={planet} gauges={gauges} />
       <TemperatureChart planet={planet} />
       <AtmosphereChart planet={planet} />
       <SurfaceCoverage planet={planet} />
@@ -39,10 +40,10 @@ function PlanetSurvey({ planet }: { planet: SurveyPlanet }) {
 function ScannedPlanetData({ tagId, planetId }: { tagId: string | null; planetId: string | null }) {
   const { currentPlanet, planetLeaving } = useServerEvents()
   const result = usePlanetData(tagId, planetId, currentPlanet)
-  const planet = result.status === 'ready' ? result.planet : undefined
+  const survey = result.status === 'ready' ? result : undefined
   return <main className={`planet-data${planetLeaving ? ' planet-screen-leaving' : ''}`}>
-    <PlanetHeader planet={planet} />
-    {planet ? <PlanetSurvey planet={planet} /> : <p className="planet-data-state" role={result.status === 'error' ? 'alert' : 'status'}>
+    <PlanetHeader planet={survey?.planet} />
+    {survey ? <PlanetSurvey planet={survey.planet} gauges={survey.gauges} /> : <p className="planet-data-state" role={result.status === 'error' ? 'alert' : 'status'}>
       {result.status === 'error'
         ? tagId !== null ? `No planetary data found for NFC tag ${tagId}.` : 'Planetary data unavailable.'
         : 'Retrieving planetary data.'}
@@ -76,7 +77,7 @@ function PlanetAssignmentView() {
         <p role="status">{assignment.pending ? `Scanned tag: ${assignment.pending}` : assignment.message}</p>
         {assignment.error && <p role="alert">{assignment.error}</p>}
       </section>}
-    {planet ? <PlanetSurvey planet={planet} /> : <p className="planet-data-state" role={error ? 'alert' : 'status'}>
+    {planet && assignment ? <PlanetSurvey planet={planet} gauges={planetGauges(assignment.planets)} /> : <p className="planet-data-state" role={error ? 'alert' : 'status'}>
       {error || (assignment ? assignment.untaggedOnly ? 'All planets have NFC tags.' : 'No planets found.' : 'Retrieving planetary data.')}
     </p>}
   </main>

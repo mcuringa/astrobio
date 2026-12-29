@@ -1,12 +1,23 @@
-export interface NewPlanetEvent {
-  tag_id: string
-  show: string
+export type PlanetSelection =
+  | { planet_id: number; tag_id?: never }
+  | { tag_id: string; planet_id?: never }
+
+export type NewPlanetEvent = PlanetSelection & { show: string }
+
+export function planetSelectionQuery(event: PlanetSelection): string {
+  return event.planet_id !== undefined
+    ? `planet_id=${event.planet_id}`
+    : `tag_id=${encodeURIComponent(event.tag_id)}`
 }
 
 function isNewPlanetEvent(value: unknown): value is NewPlanetEvent {
   if (typeof value !== 'object' || value === null) return false
   const event = value as Record<string, unknown>
-  return typeof event.tag_id === 'string' && event.tag_id.trim() !== '' && typeof event.show === 'string'
+  if (typeof event.show !== 'string') return false
+  if (event.planet_id !== undefined) {
+    return typeof event.planet_id === 'number' && Number.isSafeInteger(event.planet_id) && event.planet_id >= 0
+  }
+  return typeof event.tag_id === 'string' && event.tag_id.trim() !== ''
 }
 
 export function listenForPlanetEvents(

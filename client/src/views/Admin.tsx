@@ -136,7 +136,8 @@ export default function Admin() {
           <h2 id="current-planet-heading">Current Planet</h2>
           {currentPlanet ? (
             <dl className="admin-planet">
-              <dt>tag_id</dt><dd>{currentPlanet.tag_id}</dd>
+              <dt>{currentPlanet.planet_id !== undefined ? 'planet_id' : 'tag_id'}</dt>
+              <dd>{currentPlanet.planet_id ?? currentPlanet.tag_id}</dd>
               <dt>Screen</dt><dd>{currentPlanet.show}</dd>
             </dl>
           ) : <p>Waiting for a new_planet event…</p>}

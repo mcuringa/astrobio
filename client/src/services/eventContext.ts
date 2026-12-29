@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { PlanetSelection } from './events'
 import type { AirLevels } from './air'
 import type { Systems, ClockSample } from './shipSystems'
 
@@ -10,8 +11,7 @@ export interface ShipStatus {
   distance: number
 }
 
-export interface CurrentPlanet {
-  tag_id: string
+export type CurrentPlanet = PlanetSelection & {
   show: 'data' | 'nav'
 }
 

@@ -14,5 +14,5 @@ export default function PlanetHeader({ planet }: { planet?: SurveyPlanet }) {
     alt: planet.planet_name,
   } : undefined
 
-  return <ScreenHeader title={planet?.planet_name || 'Planetary survey'} subtitle={planet?.classification || 'Astrobio / Planet data'} image={image} />
+  return <ScreenHeader title={planet?.planet_name || 'Planetary survey'} image={image} />
 }
